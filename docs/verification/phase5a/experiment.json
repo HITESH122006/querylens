@@ -1,0 +1,5 @@
+{
+  "services": ["db", "api", "worker", "gateway"],
+  "idle": {"seconds": 3.013, "samples": 16, "max_bytes": [153018368, 60493824, 49020928, 10207232], "peak_sum_bytes": 272715776, "cpu_pct": [1.61, 0.43, 0.2, 0.24], "throttled_periods": [0, 0, 0, 0], "memory_max_events": [0, 0, 0, 0], "oom_kills": [0, 0, 0, 0], "result": null},
+  "1": {"seconds": 1.033, "samples": 6, "max_bytes": [159547392, 55627776, 48848896, 5201920], "peak_sum_bytes": 268419072, "cpu_pct": [61.95, 1.08, 69.36, 0.18], "throttled_periods": [0, 0, 0, 0], "memory_max_events": [0, 0, 0, 0], "oom_kills": [0, 0, 0, 0], "result": {"trials": 40, "index_bytes": 950272}, "ready_before_after": true}
+}

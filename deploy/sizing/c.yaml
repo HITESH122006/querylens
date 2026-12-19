@@ -1,0 +1,5 @@
+services:
+  db: {mem_limit: 2048m, cpus: 2}
+  api: {mem_limit: 768m, cpus: 1}
+  worker: {mem_limit: 768m, cpus: 0.75}
+  gateway: {mem_limit: 128m, cpus: 0.25}
