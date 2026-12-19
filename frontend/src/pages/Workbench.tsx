@@ -84,9 +84,11 @@ export function Workbench({
   datasets,
   id,
   select,
+  review,
 }: {
   datasets: Dataset[];
   id: string;
+  review?: (sql: string, rule?: string) => void;
   select: (id: string) => void;
 }) {
   const [sql, setSql] = useState(examples[0][1]);
@@ -286,7 +288,22 @@ export function Workbench({
           ))}
       </section>
       {result ? (
-        <Plan result={result} />
+        <>
+          {result.mode === "actual" && review && (
+            <div className="review">
+              <span>
+                Test a recommendation on an isolated copy of the shop.
+              </span>
+              <button onClick={() => review(sql)}>
+                Review optimization candidates →
+              </button>
+            </div>
+          )}
+          <Plan
+            result={result}
+            review={review ? (rule) => review(sql, rule) : undefined}
+          />
+        </>
       ) : (
         <section className="panel empty">
           {busy ? (

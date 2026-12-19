@@ -794,3 +794,19 @@ nav svg {
     padding-inline: 9px;
   }
 }
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-top: 18px;
+  color: #40566b;
+}
+.proposal {
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 18px 0;
+}
+.proposal dd {
+  font-family: inherit;
+}

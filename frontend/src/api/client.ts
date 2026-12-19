@@ -1,5 +1,7 @@
 import type {
   Analysis,
+  Proposals,
+  Experiment,
   Catalog,
   Dataset,
   Mode,
@@ -36,6 +38,20 @@ async function request<T>(
   return data;
 }
 export const api = {
+  candidates: (dataset_id: string, sql: string, signal: AbortSignal) =>
+    request<Proposals>("/optimization/candidates", signal, { dataset_id, sql }),
+  start: (candidate_id: string) =>
+    request<Experiment>("/experiments", AbortSignal.timeout(12000), {
+      candidate_id,
+    }),
+  experiment: (id: string, signal: AbortSignal) =>
+    request<Experiment>("/experiments/" + encodeURIComponent(id), signal),
+  cancel: (id: string) =>
+    request<Experiment>(
+      "/experiments/" + encodeURIComponent(id) + "/cancel",
+      AbortSignal.timeout(12000),
+      {},
+    ),
   datasets: (signal: AbortSignal) => request<Dataset[]>("/datasets", signal),
   capabilities: (signal: AbortSignal) =>
     request<Capabilities>("/capabilities", signal),

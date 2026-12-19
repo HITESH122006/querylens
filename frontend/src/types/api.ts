@@ -82,3 +82,78 @@ export type Capabilities = {
   unsupported: string[];
   limits: Record<string, number>;
 };
+export type Candidate = {
+  candidate_id: string;
+  rule: string;
+  dataset_id: string;
+  dataset_version: number;
+  relation: string;
+  columns: string[];
+  rewritten_sql: string | null;
+  preconditions: string;
+  tradeoff: string;
+  limitations: string;
+  evidence: Record<string, unknown>;
+};
+export type Proposals = { candidates: Candidate[]; unsupported: string[] };
+type Stats = { median: number; minimum: number; maximum: number; iqr: number };
+type Trial = {
+  execution_ms: number | null;
+  planning_ms: number | null;
+  shared_hits: number | null;
+  shared_reads: number | null;
+  temp_reads: number | null;
+  temp_writes: number | null;
+  error: string | null;
+};
+export type Results = {
+  outcome:
+    | "measured_improvement"
+    | "measured_regression"
+    | "inconclusive"
+    | "rejected";
+  explanation: string;
+  summary: {
+    baseline: Stats | null;
+    candidate: Stats | null;
+    change_pct: number | null;
+    speedup: number | null;
+    delta_ms: number | null;
+    wins: number;
+    losses: number;
+    failed_pairs: number;
+  } | null;
+  index: { ddl: string; build_ms: number; bytes: number } | null;
+  equivalence: {
+    status: string;
+    reason: string | null;
+    rows: number[] | null;
+    wall_ms: number;
+    ordered: boolean | null;
+    same_snapshot_except_all: boolean | null;
+  } | null;
+  profiles: Analysis[];
+  pairs: Trial[][];
+  cleanup_verified: boolean;
+  baseline_intact: boolean | null;
+  wall_ms: number;
+};
+export type Experiment = {
+  experiment_id: string;
+  status:
+    | "queued"
+    | "preparing"
+    | "warming_up"
+    | "benchmarking"
+    | "verifying"
+    | "completed"
+    | "failed"
+    | "cancelled"
+    | "timed_out";
+  measured_trials: number;
+  total_trials: number;
+  completed_at: string | null;
+  cancel_requested: boolean;
+  error: string | null;
+  results: Results | null;
+};
