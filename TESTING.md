@@ -34,10 +34,10 @@ The final [filtered Pytest output](experiments/results/verification.txt) preserv
 
 ## Phase 1 verification without regeneration
 
-Use the [startup prerequisites](README.md) and an existing standard volume. If this is a new lab, follow the one-time standard initialization in the README first. The integration suite recreates the disposable candidate during one isolation test. Stop concurrent work and the API before running the Phase 0 suite. No command here reruns performance trials.
+Use the [startup prerequisites](README.md) and an existing standard volume. If this is a new lab, follow the one-time standard initialization in the README first. The integration suite recreates the disposable candidate during one isolation test. Stop concurrent work, the API and worker before running the Phase 0 suite. No command here reruns performance trials.
 
 ```sh
-docker compose stop api
+docker compose stop api worker
 scripts/setup.sh
 scripts/lab -m pytest -q -s
 scripts/lab -m feasibility.audit native
@@ -74,3 +74,32 @@ curl -i -H 'Origin: http://127.0.0.1:4173' http://127.0.0.1:8000/api/v1/readines
 curl -i -H 'Origin: http://127.0.0.1:5173' http://127.0.0.1:8000/api/v1/datasets
 scripts/api
 ```
+
+## Phase 2 verification on an initialized standard volume
+
+Run from the repository root, with no other lab tasks active. This path uses the existing data. It does not invoke the generator or repeat the six Phase 0 sessions.
+
+```sh
+docker compose stop api worker
+scripts/lab -m pytest -q -s
+scripts/lab -m feasibility.audit native
+scripts/lab -m feasibility.audit verified
+scripts/lab -m feasibility.audit_phase2
+scripts/api
+scripts/check-api
+npm --prefix frontend run lint
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend run test:live
+docker compose ps
+curl -fsS http://127.0.0.1:8000/api/v1/readiness
+```
+
+For fresh A, B, C and cancellation captures run `python3 scripts/verify-experiments.py .lab/new-run` with a new directory name. It only contacts the fixed loopback API. The first local capture used `experiments/results/phase2`. Use `docker compose exec -T -e CAPTURE_PHASE2=1 worker python -m pytest -q backend/worker` on a fresh worker to retain the mismatch and interrupt records under its private /tmp. Read them with `docker compose exec -T worker cat /tmp/different.json`, substituting active_cancel.json or timeout.json as needed. The test fixture runs the production FastAPI application through TestClient and a temporary Unix socket with isolated worker substitutions. There is no client-selectable test mode.
+
+On 19 December 2026 all 259 tests passed locally. The breakdown was 191 Phase 0, 39 restricted API, 16 trusted worker, 11 frontend components and two live TypeScript client tests. All three archived-evidence audits passed. Ruff, format checks, mypy, ESLint, TypeScript and the production Vite build passed. Starlette warned about TestClient's httpx integration and Vite warned about the large lazy Monaco chunk. The [workflow](.github/workflows/phase0.yml) runs the expanded checks without requiring runner speedups. Hosted Phase 2 results are pending.
+
+- The independent Phase 0 suite bypassed SQL policy for permission denials. PostgreSQL timeout fired at 5.004 s and explicit cancellation at 0.208 s. Both returned 57014. The API tests checked secret and socket absence, DDL and ID rejection, request and response bounds, admission and serialized trials.
+- The worker suite checks unregistered identifiers, changed catalog metadata and data digests, ordering, a deliberately failed trial, rollback after an inconclusive comparison, non-equivalence, genuine PostgreSQL interruption and post-DDL failure recovery. Fixtures only shorten the test deadline. They do not change the default protocol. A separate operational check created a candidate-only status index under the advisory lock, ran `docker compose restart -t 2 worker`, waited for socket readiness and compared the restored clone and baseline with the original standard manifest.
+- Docker inspection showed no TCP listener on PostgreSQL, network mode none on worker and DB, read-only API mounts with only the reader secret and loopback publication. Source, baseline and candidate matched the saved manifest including ordered data digests and index definitions. Fresh baseline and restored candidate catalogs were equal.
+- In the built preview, Selective scan → Run actual → Recommendations → Review in Optimization Lab → Start experiment showed preparing, cancellation controls, 40 measured trials, equivalent results and verified cleanup. Expanding trials showed root block counters. Switching plans showed bitmap heap and index scans on the candidate.

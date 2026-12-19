@@ -1,6 +1,33 @@
 # QueryLens handoff
 
-## Phase 1 acceptance · 19 December 2026
+## Phase 2 acceptance · 19 December 2026
+
+**GO for Phase 3 after review and hosted Phase 2 CI.** All 18 local gates passed on `feature/phase-2-optimization-engine`, based on develop 07f628f. Phase 1 PR and merge CI were verified. No Phase 2 push, hosted result, merge or Phase 3 implementation is claimed.
+
+| Gate | Local result | Evidence |
+|---|---|---|
+| P2-01 | PASS | 227 prior tests retained, 32 additional tests and three evidence audits passed. |
+| P2-02 | PASS | Actual restricted profiles produce eligible candidates and diagnostic exclusions. |
+| P2-03 | PASS | Closed key registry, quoted identifiers and rejected untrusted DDL. |
+| P2-04 | PASS | API has only reader credentials. Worker and PostgreSQL have no network. |
+| P2-05 | PASS | Queued, active and terminal stages, UTC timestamps and actual trial counts verified. |
+| P2-06 | PASS | Three warm-ups and 20 alternating pairs per completed case. |
+| P2-07 | PASS | Saved statistics recomputed from individual execution times. |
+| P2-08 | PASS | Estimated and measured plans, full raw JSON and normalized nodes. |
+| P2-09 | PASS | Typed bounded multisets, ordered case F and DATE EXCEPT ALL passed. |
+| P2-10 | PASS | 4,862 versus 4,835 rows rejected despite 20 faster trials. |
+| P2-11 | PASS | Paid status control was inconclusive with 14 wins. |
+| P2-12 | PASS | Original standard digests, index definitions and live catalogs verified. |
+| P2-13 | PASS | Active cancel and shortened test deadline interrupted PostgreSQL with 57014. |
+| P2-14 | PASS | Cleanup after completion, faults, cancellation, timeout and worker restart. |
+| P2-15 | PASS | One active, two waiting, excess rejected, analysis excluded and size limits enforced. |
+| P2-16 | PASS | Built browser preview displayed the real API comparison, trial blocks and plan change. |
+| P2-17 | PASS | 259 tests, Ruff, mypy, ESLint, TypeScript and Vite passed locally. |
+| P2-18 | PASS | Startup, trust model, contract, verification, results and handoff updated. |
+
+Use the [startup instructions](README.md), [API contract](docs/API.md), [verification guide](TESTING.md) and [measured evidence](BENCHMARKS.md#phase-2-integration-measurements). Stop both services for offline administration. Job state is volatile and only the lab fixtures are supported. Independent timings vary with cache state and machine load. The next review should check hosted CI and the narrow candidate scope before any Phase 3 work.
+
+## Historical Phase 1 acceptance · 19 December 2026
 
 **GO for Phase 2 planning after review.** All 16 local criteria passed. The branch is `feature/phase-1-query-analysis` based on `develop` at 8839011. Phase 0 at 7591f5e was already merged via [PR #1](https://github.com/HITESH122006/querylens/pull/1). The Phase 0 hosted feature, PR and merge runs succeeded. The Phase 1 commits are local. Verify the extended hosted workflow and obtain approval before merging. Phase 2 has not started.
 

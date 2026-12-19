@@ -89,3 +89,19 @@ The [verification transcript](experiments/results/verification.txt) records G's 
 ## Resources and limitations
 
 The Apple M5 host had 10 CPUs, 16 GiB RAM and about 327 GiB free on a 460 GiB filesystem at inspection. Docker reported 10 CPUs and 8,319,438,848 bytes. Other local containers remained running. Docker stats samples for the confirmatory batch reached 101.47% CPU and 169.4 MiB for PostgreSQL, 69.35% and 42.52 MiB for Python. Docker reports 100% per logical CPU. PostgreSQL data directory usage was 209,632 KiB before and 209,736 KiB after. The original batch sampled up to 150.1 MiB for PostgreSQL and 40.43 MiB for Python. See [original](experiments/results/native-resources.tsv) and [confirmatory](experiments/results/verified-resources.tsv) traces. These are samples and endpoint disk measurements, not absolute peaks or host-wide totals. WAL recycling, background load, sampling, caching and millisecond-scale work constrain generalization. Sub-millisecond timings are especially noisy. No claim extends to production distributions.
+
+## Phase 2 integration measurements
+
+19 December 2026, existing standard volume, PostgreSQL 17, warm shared buffers and uncontrolled OS cache. These are separate local integration observations. All Phase 0 artifacts above are unchanged. Three warm-ups and 20 alternating pairs per case used the [frozen protocol](experiments/definitions/protocol.json). PostgreSQL Execution Time excludes planning, index creation, result transfer, verification and cleanup. Each row below had 20 complete pairs and no failed measured trial.
+
+| Case and evidence | Baseline median ms | Candidate median ms | Change | Wins | Rows left / right | Outcome |
+|---|---:|---:|---:|---:|---:|---|
+| [A · customer_id](experiments/results/phase2/A.json) | 1.6445 | 0.0055 | −99.67% | 20 | 9 / 9 | measured_improvement |
+| [B · paid status](experiments/results/phase2/B.json) | 3.6005 | 3.2620 | −9.40% | 14 | 88,000 / 88,000 | inconclusive |
+| [C · DATE range](experiments/results/phase2/C.json) | 4.3715 | 0.4655 | −89.35% | 20 | 4,862 / 4,862 | measured_improvement |
+| [Wrong year, test fixture](experiments/results/phase2/different.json) | 4.7615 | 0.4705 | −90.12% | 20 | 4,862 / 4,835 | rejected |
+| [Built UI · selective scan](experiments/results/phase2/browser.json) | 1.6555 | 0.0060 | −99.64% | 20 | 9 / 9 | measured_improvement |
+
+A and C switched from sequential scans to bitmap access. B stayed sequential on both sides. The observed 0.3385 ms reduction missed all three improvement thresholds. A built 950,272 bytes in 14.899 ms and B built 712,704 bytes in 22.342 ms. C reused the common date index. Verification took 2.529, 133.361 and 21.900 ms respectively. Complete typed multisets matched in A–C and C passed both EXCEPT ALL directions. The wrong-year fixture replaced only the approved worker's candidate in an isolated API test and compared real PostgreSQL rows. Its faster result was rejected. Conclusions apply only to these inputs and this dataset.
+
+[HTTP cancellation](experiments/results/phase2/cancel.json) retained one completed measurement and an interrupted partner. [Active cancellation](experiments/results/phase2/active_cancel.json) and [shortened deadline](experiments/results/phase2/timeout.json) used a deliberately slow first trial in the test worker. Both recorded SQLSTATE 57014 and verified cleanup. The early HTTP captures contain raw and normalized profiles. The later browser capture additionally contains separate estimated plans. Individual trial records include planning and execution times and root block counters. The UI and integration recordings are observations from separate runs. Recompute their summaries with `scripts/lab -m feasibility.audit_phase2`.
