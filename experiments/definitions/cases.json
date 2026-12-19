@@ -1,0 +1,8 @@
+{
+  "A": ["SELECT id, amount FROM orders WHERE customer_id = 814", ["customer_id"]],
+  "B": ["SELECT id FROM orders WHERE status = 'paid'", ["status"]],
+  "C": ["SELECT id, created_on FROM orders WHERE EXTRACT(YEAR FROM created_on) = 2023", null],
+  "D": ["SELECT o.id, i.product_id FROM orders AS o INNER JOIN order_items AS i ON i.order_id = o.id WHERE o.customer_id = 814", ["order_id"]],
+  "E": ["SELECT id FROM orders WHERE status = 'refunded' AND refunded = TRUE", null],
+  "F": ["SELECT id, amount FROM orders ORDER BY amount, id LIMIT 100", ["amount", "id"]]
+}

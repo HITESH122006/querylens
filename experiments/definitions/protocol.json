@@ -1,0 +1,11 @@
+{
+  "version": 1, "warmups": 3, "pairs": 20, "seconds": 300,
+  "order": "alternate first variant by pair, baseline first on measured pair 1",
+  "cache": "shared buffers and OS cache uncontrolled, warm-up, no eviction",
+  "metric": "PostgreSQL Execution Time (ms), ANALYZE BUFFERS TIMING OFF",
+  "percent_at_least": 10, "absolute_ms_over": 1, "wins_at_least": 16,
+  "eligibility": "equivalent_on_dataset, all 20 measured pairs successful",
+  "regression": "same thresholds on increase relative to baseline and paired losses",
+  "otherwise": "inconclusive",
+  "sessions": 3
+}

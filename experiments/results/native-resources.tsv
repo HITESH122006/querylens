@@ -1,0 +1,9 @@
+249004	/var/lib/postgresql/data
+2026-12-19T05:18:11Z	querylens-phase0-db-1	51.86%	126.9MiB / 2GiB	32.8kB / 43.2MB
+2026-12-19T05:18:14Z	querylens-phase0-tools-run-93464f6907f5	55.22%	40.43MiB / 768MiB	0B / 0B
+2026-12-19T05:18:14Z	querylens-phase0-db-1	78.07%	132.6MiB / 2GiB	32.8kB / 43.3MB
+2026-12-19T05:18:17Z	querylens-phase0-tools-run-22a4fcc54a55	65.30%	33.07MiB / 768MiB	0B / 0B
+2026-12-19T05:18:17Z	querylens-phase0-db-1	65.16%	140.3MiB / 2GiB	32.8kB / 132MB
+2026-12-19T05:18:22Z	querylens-phase0-tools-run-5003250842ad	64.49%	40.36MiB / 768MiB	0B / 0B
+2026-12-19T05:18:22Z	querylens-phase0-db-1	75.73%	150.1MiB / 2GiB	32.8kB / 222MB
+209516	/var/lib/postgresql/data
