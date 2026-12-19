@@ -8,11 +8,14 @@ from threading import BoundedSemaphore
 from time import monotonic
 
 from starlette.datastructures import Headers
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..db.session import Cancellation
 from .config import REQUEST_BYTES, RESPONSE_BYTES, Settings
-from .errors import error
+from .errors import Failure, error
+from .visitors import COOKIE, Visitors
 
 log = logging.getLogger("querylens")
 
@@ -20,6 +23,8 @@ log = logging.getLogger("querylens")
 class Boundary:
     def __init__(self, app: ASGIApp, settings: Settings):
         self.app = app
+        self.settings = settings
+        self.visitors = Visitors(settings)
         self.origins = settings.origins
         self.slots = BoundedSemaphore(settings.concurrency)
 
@@ -28,26 +33,57 @@ class Boundary:
             await self.app(scope, receive, send)
             return
         headers = Headers(scope=scope)
-        if headers.getlist("host") not in (
-            [h] for h in ("localhost", "127.0.0.1", "localhost:8000", "127.0.0.1:8000")
-        ):
-            await error(400, "invalid_host", "Local hosts only.")(scope, receive, send)
+        hosted = self.settings.hosted
+        path = scope["path"]
+        health = path == "/api/v1/health" and scope["method"] == "GET"
+        hosts = (
+            [self.settings.origin.removeprefix("https://")]
+            if hosted
+            else ["localhost", "127.0.0.1", "localhost:8000", "127.0.0.1:8000"]
+        )
+        if headers.getlist("host") not in ([h] for h in hosts):
+            await error(400, "invalid_host", "Host not allowed.")(scope, receive, send)
             return
         origins = headers.getlist("origin")
-        if origins and (len(origins) != 1 or origins[0] not in self.origins):
-            await error(403, "invalid_origin", "Local origins only.")(
+        if (origins and (len(origins) != 1 or origins[0] not in self.origins)) or (
+            hosted
+            and not health
+            and (
+                headers.getlist("x-querylens") != ["1"]
+                or headers.get("sec-fetch-site", "same-origin") != "same-origin"
+                or (scope["method"] != "GET" and not origins)
+            )
+        ):
+            await error(403, "invalid_origin", "Same-origin request required.")(
                 scope, receive, send
             )
             return
-        bounded = scope["path"] not in {
-            "/api/v1/health",
-            "/api/v1/capabilities",
-            "/openapi.json",
-        }
+        scope.setdefault("state", {})["owner"] = "local"
+        if hosted and not health:
+            try:
+                self.visitors.admit(Request(scope))
+            except Failure as exc:
+                reply = JSONResponse(
+                    exc.detail.model_dump(),
+                    exc.status,
+                    headers={"Cache-Control": "no-store"},
+                )
+                if exc.status == 429:
+                    reply.headers["Retry-After"] = str(exc.retry)
+                await reply(scope, receive, send)
+                return
+        # Never make cancellation or polling wait for a PostgreSQL slot.
+        bounded = not (
+            health
+            or path in ("/api/v1/capabilities", "/openapi.json")
+            or path.startswith(("/api/v1/experiments/", "/api/v1/history"))
+        )
         if bounded and not self.slots.acquire(blocking=False):
-            await error(429, "busy", "Analysis capacity reached. Try again.")(
-                scope, receive, send
+            busy = error(
+                429, "busy", "Analysis capacity reached. Try again in one second."
             )
+            busy.headers["Retry-After"] = "1"
+            await busy(scope, receive, send)
             return
         start = monotonic()
         status = 500
@@ -63,6 +99,20 @@ class Boundary:
                 ):
                     raise OverflowError
                 message["headers"].append((b"cache-control", b"no-store"))
+                if scope["state"].get("new_session") and status == 200:
+                    cookie = Response()
+                    cookie.set_cookie(
+                        COOKIE,
+                        scope["state"]["owner"],
+                        max_age=self.settings.session_seconds,
+                        secure=True,
+                        httponly=True,
+                        samesite="strict",
+                        path="/",
+                    )
+                    message["headers"].append(
+                        (b"set-cookie", cookie.headers["set-cookie"].encode("ascii"))
+                    )
                 started = True
             await send(message)
 

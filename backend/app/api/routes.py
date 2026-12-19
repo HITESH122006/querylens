@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 from feasibility.plan_extractor import explain
 
 from ..core.config import REQUEST_BYTES, RESPONSE_BYTES, VERSION
+from ..core.errors import Failure
 from ..db.session import session
 from ..schemas.models import (
     Cancel,
@@ -12,8 +13,9 @@ from ..schemas.models import (
     Catalog,
     Dataset,
     Error,
-    Experiment,
     Health,
+    LiveAnalysis,
+    LiveExperiment,
     Proposals,
     Query,
     Readiness,
@@ -21,7 +23,7 @@ from ..schemas.models import (
 )
 from ..services.analysis import analyze, check_policy, profile, validate_query
 from ..services.candidates import propose
-from ..services.experiments import rpc
+from ..services.live import provenance
 
 router = APIRouter(
     prefix="/api/v1",
@@ -47,6 +49,8 @@ def readiness(request: Request) -> Readiness:
 @router.get("/capabilities")
 def capabilities(request: Request) -> Capabilities:
     return Capabilities(
+        profile=request.app.state.settings.profile,
+        experiments=request.app.state.settings.experiments,
         supported=[
             "Single ASCII SELECT",
             "Equality joins and restricted LEFT JOIN",
@@ -109,20 +113,38 @@ def candidates(request: Request, query: Query) -> Proposals:
     check_policy(query.sql)
     with session(request, query.dataset_id) as (conn, data):
         analysis = profile(conn, query.sql, data, "actual")
-    return request.app.state.issued.remember(query, propose(query, data, analysis))
+        details = provenance(
+            query,
+            data,
+            conn.info.parameter_status("server_version")
+            or str(conn.info.server_version),
+        )
+    return request.app.state.live.issue(
+        request.state.owner, details, propose(query, data, analysis)
+    )
+
+
+@router.get("/analyses/{analysis_id}")
+def existing(request: Request, analysis_id: UUID) -> LiveAnalysis:
+    return request.app.state.live.analysis(request.state.owner, str(analysis_id))
 
 
 @router.post("/experiments", status_code=202)
-def start(request: Request, body: Start) -> Experiment:
-    submission = request.app.state.issued.resolve(body.candidate_id)
-    return rpc(submission.model_dump_json().encode())
+def start(request: Request, body: Start) -> LiveExperiment:
+    if not request.app.state.settings.experiments:
+        raise Failure(
+            403,
+            "experiments_disabled",
+            "Live optimization experiments are temporarily unavailable.",
+        )
+    return request.app.state.live.start(request.state.owner, body.candidate_id)
 
 
 @router.get("/experiments/{experiment_id}")
-def experiment(experiment_id: UUID) -> Experiment:
-    return rpc(f"get {experiment_id}".encode())
+def experiment(request: Request, experiment_id: UUID) -> LiveExperiment:
+    return request.app.state.live.job(request.state.owner, str(experiment_id))
 
 
 @router.post("/experiments/{experiment_id}/cancel")
-def cancel(experiment_id: UUID, body: Cancel) -> Experiment:
-    return rpc(f"cancel {experiment_id}".encode())
+def cancel(request: Request, experiment_id: UUID, body: Cancel) -> LiveExperiment:
+    return request.app.state.live.job(request.state.owner, str(experiment_id), "cancel")

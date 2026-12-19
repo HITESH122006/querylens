@@ -1,0 +1,56 @@
+# Merge with compose.yaml. Only the TLS gateway publishes a loopback port.
+services:
+  api:
+    ports: !reset []
+    networks: !override [private]
+    volumes:
+      - type: tmpfs
+        target: /history
+        tmpfs: {size: 1048576, mode: 365}
+    environment:
+      QUERYLENS_PROFILE: hosted
+      QUERYLENS_ENV: production
+      QUERYLENS_ORIGIN: https://127.0.0.1:8443
+      QUERYLENS_PUBLIC_EXPERIMENTS: ${QUERYLENS_PUBLIC_EXPERIMENTS:-false}
+      QUERYLENS_ANALYSIS_MINUTE: ${QUERYLENS_ANALYSIS_MINUTE:-10}
+      QUERYLENS_EXPERIMENTS_HOUR: ${QUERYLENS_EXPERIMENTS_HOUR:-3}
+      QUERYLENS_GLOBAL_ANALYSIS_MINUTE: ${QUERYLENS_GLOBAL_ANALYSIS_MINUTE:-60}
+      QUERYLENS_GLOBAL_EXPERIMENTS_HOUR: ${QUERYLENS_GLOBAL_EXPERIMENTS_HOUR:-30}
+      QUERYLENS_POLLS_MINUTE: ${QUERYLENS_POLLS_MINUTE:-360}
+      QUERYLENS_CANCELS_MINUTE: ${QUERYLENS_CANCELS_MINUTE:-12}
+      QUERYLENS_SESSION_SECONDS: ${QUERYLENS_SESSION_SECONDS:-7200}
+      QUERYLENS_SESSIONS: ${QUERYLENS_SESSIONS:-512}
+      QUERYLENS_NEW_SESSIONS: ${QUERYLENS_NEW_SESSIONS:-30}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import Request,urlopen; urlopen(Request('http://127.0.0.1:8000/api/v1/health',headers={'Host':'127.0.0.1:8443'}),timeout=4)"]
+  gateway:
+    image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    user: "${QUERYLENS_UID:-1000}"
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [private, edge]
+    ports: ["127.0.0.1:8443:8443"]
+    volumes:
+      - ./frontend/dist:/site:ro
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./.lab/tls:/tls:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp:size=16m]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 32
+    stop_signal: SIGQUIT
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://127.0.0.1:8443/api/v1/health"]
+      interval: 30s
+      start_interval: 1s
+      start_period: 10s
+      timeout: 5s
+networks:
+  private:
+    internal: true
+  edge: {}

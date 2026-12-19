@@ -7,7 +7,8 @@ from ..schemas.models import Error
 
 
 class Failure(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, retry: int = 1):
+        self.retry = retry
         self.status = status
         self.detail = Error(code=code, message=message)
 
@@ -34,13 +35,17 @@ def database_error(exc: DatabaseError) -> Failure:
             "invalid_sql",
             messages.get(state, "Check SQL names, values and types."),
         )
-    return Failure(503, "database_unavailable", "Local database is unavailable.")
+    return Failure(503, "database_unavailable", "Lab database is unavailable.")
 
 
 def install_errors(app: FastAPI) -> None:
     @app.exception_handler(Failure)
     async def failure(_: Request, exc: Failure) -> JSONResponse:
-        return JSONResponse(exc.detail.model_dump(), exc.status)
+        return JSONResponse(
+            exc.detail.model_dump(),
+            exc.status,
+            headers={"Retry-After": str(exc.retry)} if exc.status == 429 else None,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:

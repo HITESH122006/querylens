@@ -1,43 +1,16 @@
 """The only interface to the offline worker. Never transmit a proposed DDL or rewrite."""
 
 import socket
-from collections import OrderedDict
 from pathlib import Path
-from threading import Lock
 
 from pydantic import ValidationError
 
 from ..core.config import RESPONSE_BYTES
 from ..core.errors import Failure
-from ..schemas.models import Error, Experiment, Proposals, Query, Submission
+from ..schemas.models import Error, Experiment
 
 SOCKET = Path("/coord/worker.sock")
 ADMISSION = Path("/coord/admission")
-
-
-class Issued:
-    def __init__(self) -> None:
-        self.entries: OrderedDict[str, Query] = OrderedDict()
-        self.lock = Lock()
-
-    def remember(self, query: Query, proposals: Proposals) -> Proposals:
-        with self.lock:
-            for candidate in proposals.candidates:
-                self.entries[candidate.candidate_id] = query
-                self.entries.move_to_end(candidate.candidate_id)
-                if len(self.entries) > 128:
-                    self.entries.popitem(last=False)
-        return proposals
-
-    def resolve(self, key: str) -> Submission:
-        with self.lock:
-            if key not in self.entries:
-                raise Failure(
-                    409,
-                    "stale_candidate",
-                    "Analyze again to obtain a current candidate.",
-                )
-            return Submission(candidate_id=key, query=self.entries[key])
 
 
 def rpc(command: bytes) -> Experiment:
@@ -61,5 +34,5 @@ def rpc(command: bytes) -> Experiment:
             ) from None
     except (OSError, ValidationError) as exc:
         raise Failure(
-            503, "worker_unavailable", "Local experiment worker unavailable."
+            503, "worker_unavailable", "Lab experiment worker unavailable."
         ) from exc

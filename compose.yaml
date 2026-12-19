@@ -31,7 +31,9 @@ services:
       POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --locale=C --encoding=UTF8
     command: [postgres, -c, "listen_addresses=", -c, shared_buffers=256MB,
               -c, max_connections=20, -c, maintenance_work_mem=64MB,
-              -c, temp_file_limit=64MB]
+              -c, temp_file_limit=64MB, -c, log_statement=none,
+              -c, log_min_error_statement=panic, -c, log_min_messages=fatal,
+              -c, log_parameter_max_length_on_error=0]
     secrets: [admin]
     volumes:
       - data:/var/lib/postgresql/data
@@ -51,6 +53,7 @@ services:
     command: ["-m", "backend.worker.server"]
     network_mode: none
     restart: on-failure
+    stop_grace_period: 45s
     secrets: [admin, reader]
     depends_on:
       db:
@@ -82,6 +85,7 @@ services:
     user: "${QUERYLENS_UID:-1000}"
     build: {context: ., target: analysis}
     command: ["-m", "backend.app.main"]
+    stop_grace_period: 20s
     ports: ["127.0.0.1:8000:8000"]
     networks: [api]
     healthcheck:
@@ -110,6 +114,7 @@ services:
     volumes:
       - sockets:/var/run/postgresql:ro
       - coordination:/coord:ro
+      - history:/history
       - ./backend/app:/lab/backend/app:ro
       - ./backend/tests:/lab/backend/tests:ro
       - ./backend/__init__.py:/lab/backend/__init__.py:ro
@@ -134,6 +139,7 @@ volumes:
   data:
   sockets:
   coordination:
+  history:
 networks:
   api:
     driver: bridge

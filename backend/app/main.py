@@ -4,25 +4,38 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.history import router as history_router
 from .api.routes import router
 from .core.boundary import Boundary
 from .core.config import VERSION, Settings
 from .core.errors import install_errors
-from .services.experiments import Issued
+from .services.history import History
+from .services.live import Live
 
 
 def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="QueryLens", version=VERSION, docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="QueryLens",
+        version=VERSION,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None if settings.hosted else "/openapi.json",
+    )
     app.state.settings = settings
-    app.state.issued = Issued()
+    app.state.live = Live()
+    if not settings.hosted:
+        app.state.history = History(settings.history_path)
+        app.include_router(history_router)
     install_errors(app)
     app.include_router(router)
     app.add_middleware(Boundary, settings=settings)
+    if settings.hosted:
+        return app
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
-        allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Content-Type", "X-QueryLens"],
     )
     return app
 
@@ -38,4 +51,5 @@ if __name__ == "__main__":
         proxy_headers=False,
         access_log=False,
         limit_concurrency=32,
+        timeout_graceful_shutdown=15,
     )
