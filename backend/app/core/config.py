@@ -38,6 +38,10 @@ class Settings(BaseModel):
                     r"https://[a-z0-9][a-z0-9.-]*(?::[1-9][0-9]{0,4})?", self.origin
                 )
                 or not url.hostname
+                or any(
+                    not label or label.startswith("-") or label.endswith("-")
+                    for label in url.hostname.split(".")
+                )
                 or url.port == 443
                 or self.concurrency > 2
             ):

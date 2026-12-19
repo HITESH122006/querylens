@@ -43,7 +43,7 @@ class Visitors:
 
     def admit(self, request: Request) -> None:
         s = self.settings
-        path = request.url.path.rstrip("/")
+        path = request.scope["path"].rstrip("/")
         owner = request.cookies.get(COOKIE, "")
         with self.lock:
             now = monotonic()

@@ -169,6 +169,10 @@ class Submission(Start):
     query: Query
 
 
+class Save(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 class Cancel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

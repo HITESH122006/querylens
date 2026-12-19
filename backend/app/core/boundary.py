@@ -1,4 +1,4 @@
-"""Local HTTP guard. Buffer only bounded JSON requests, never query results."""
+"""Local and hosted HTTP guard. Buffer only bounded JSON requests, never query results."""
 
 import asyncio
 import json

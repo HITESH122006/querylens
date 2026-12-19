@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from backend.app.core import visitors
 from backend.app.core.config import Settings
-from backend.app.main import create_app
+from backend.app.main import create_app, verify_mounts
 from backend.app.services import history
 from backend.app.services.live import Recent
 from backend.tests.test_api import ACTUAL, QUERY
@@ -109,6 +109,7 @@ def test_terminal_evidence(tmp_path, cancel):
         {"environment": "production", "origin": "http://example.com"},
         {"environment": "production", "origin": "https://example.com/path"},
         {"environment": "production", "origin": ORIGIN, "concurrency": 3},
+        {"environment": "production", "origin": "https://example..test"},
     ],
 )
 def test_hosted_fails_closed(args):
@@ -228,3 +229,46 @@ def test_registry_bounds():
     expired = Recent[int](1, 0)
     expired.add("a", "id", 1)
     assert expired.get("a", "id") is None
+
+
+def test_hosted_refuses_reused_local_mount():
+    with pytest.raises(RuntimeError, match="temporary history"):
+        verify_mounts(hosted().state.settings)
+
+
+def test_session_capacity_and_expiring_job_guard(monkeypatch):
+    app = hosted(sessions=1, session_seconds=600, public_experiments=True)
+    now = 1000
+    monkeypatch.setattr(visitors, "monotonic", lambda: now)
+    with visitor(app) as a, visitor(app) as b:
+        a.get("capabilities")
+        assert b.get("capabilities").status_code == 429
+        now += 300
+        assert (
+            a.post("experiments", json={"candidate_id": "1" * 64}).json()["code"]
+            == "session_expiring"
+        )
+        now += 301
+        assert b.get("capabilities").is_success
+
+
+def test_hosted_queue_is_global():
+    app = hosted(public_experiments=True, experiments_hour=3)
+    with visitor(app) as a, visitor(app) as b:
+        for client in (a, b):
+            client.get("capabilities")
+        body = {"candidate_id": propose(a)["candidates"][0]["candidate_id"]}
+        assert propose(b)["candidates"][0]["candidate_id"] == body["candidate_id"]
+        jobs = [
+            (
+                client,
+                "experiments/"
+                + client.post("experiments", json=body).json()["experiment_id"],
+            )
+            for client in (a, b, a)
+        ]
+        response = b.post("experiments", json=body)
+        assert response.status_code == 429 and response.json()["code"] == "busy"
+        for client, path in reversed(jobs):
+            assert client.post(path + "/cancel", json={}).is_success
+        assert wait(*jobs[0])["status"] == "cancelled"

@@ -2,13 +2,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request
 
-from ..schemas.models import Cancel, Record, RecordInfo
+from ..schemas.models import Record, RecordInfo, Save
 
 router = APIRouter(prefix="/api/v1/history")
 
 
 @router.post("/analyses/{analysis_id}")
-def save_analysis(request: Request, analysis_id: UUID, body: Cancel) -> RecordInfo:
+def save_analysis(request: Request, analysis_id: UUID, body: Save) -> RecordInfo:
     state = request.app.state
     return state.history.save(
         state.live.analysis(request.state.owner, str(analysis_id))
@@ -16,7 +16,7 @@ def save_analysis(request: Request, analysis_id: UUID, body: Cancel) -> RecordIn
 
 
 @router.post("/experiments/{experiment_id}")
-def save_experiment(request: Request, experiment_id: UUID, body: Cancel) -> RecordInfo:
+def save_experiment(request: Request, experiment_id: UUID, body: Save) -> RecordInfo:
     state = request.app.state
     return state.history.save(state.live.job(request.state.owner, str(experiment_id)))
 

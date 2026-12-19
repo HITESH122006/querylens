@@ -18,5 +18,8 @@ if ! openssl x509 -in .lab/tls/cert.pem -noout -checkend 86400 >/dev/null 2>&1 |
     -keyout .lab/tls/key.pem -out .lab/tls/cert.pem
 fi
 docker compose stop gateway api worker
+# Compose may otherwise carry the previous local /history mount into the new
+# container. Discard only the stopped API container. Named volumes are retained.
+docker compose rm -f api
 scripts/api
 docker compose up -d --no-deps --force-recreate --wait gateway

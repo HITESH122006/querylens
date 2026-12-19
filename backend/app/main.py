@@ -1,4 +1,6 @@
 import logging
+import os
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
@@ -40,12 +42,35 @@ def create_app(settings: Settings) -> FastAPI:
     return app
 
 
+def verify_mounts(settings: Settings) -> None:
+    if settings.hosted:
+        mounts = [
+            line.split() for line in Path("/proc/mounts").read_text().splitlines()
+        ]
+        if not any(row[1:3] == ["/history", "tmpfs"] for row in mounts):
+            raise RuntimeError(
+                "Hosted API requires isolated temporary history storage."
+            )
+        if any(
+            Path(p).exists()
+            for p in (
+                "/run/secrets/admin",
+                "/var/run/docker.sock",
+                settings.history_path,
+            )
+        ):
+            raise RuntimeError("Unexpected privileged or persistent API mount.")
+
+
 if __name__ == "__main__":
     logging.getLogger("sqlglot").setLevel(logging.ERROR)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    # Only Compose publishes this private container port, on host loopback.
+    os.umask(0o077)
+    settings = Settings.load()
+    verify_mounts(settings)
+    # Only local Compose publishes the container port on host loopback.
     uvicorn.run(
-        create_app(Settings.load()),
+        create_app(settings),
         host="0.0.0.0",
         port=8000,
         proxy_headers=False,

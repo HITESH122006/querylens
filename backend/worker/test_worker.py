@@ -41,7 +41,8 @@ def api(manager, tmp_path, monkeypatch):
         thread.start()
         try:
             with TestClient(
-                create_app(Settings()), base_url="http://localhost:8000/api/v1/"
+                create_app(Settings(history_path=str(tmp_path / "history.sqlite3"))),
+                base_url="http://localhost:8000/api/v1/",
             ) as client:
                 yield client
         finally:
@@ -60,6 +61,12 @@ def record(case, job):
     if os.getenv("CAPTURE_PHASE2") == "1":
         with Path(f"/tmp/{case}.json").open("x") as file:
             json.dump(job, file, indent=2)
+
+
+def assert_saved(api, job):
+    key = job["experiment_id"]
+    assert api.post("history/experiments/" + key, json={}).is_success
+    assert api.get("history/" + key).json()["evidence"] == job
 
 
 def pristine():
@@ -128,6 +135,7 @@ def test_non_equivalent(api, monkeypatch):
     assert job["status"] == "completed" and job["measured_trials"] == 40
     assert job["results"]["equivalence"]["status"] == "different"
     assert job["results"]["outcome"] == "rejected"
+    assert_saved(api, job)
     assert job["results"]["cleanup_verified"]
     pristine()
 
@@ -157,6 +165,7 @@ def test_interrupt_active_trial(api, manager, monkeypatch, cancel):
     assert job["status"] == ("cancelled" if cancel else "timed_out")
     assert job["results"]["pairs"][0][0]["sqlstate"] == "57014"
     assert job["results"]["cleanup_verified"] and monotonic() - started < 5
+    assert_saved(api, job)
     pristine()
 
 
@@ -171,6 +180,7 @@ def test_failure_recovery(api, monkeypatch):
     job = wait(api, start(api))
     assert job["status"] == "failed" and job["error"] == "worker_error"
     assert "sensitive" not in str(job) and job["results"]["cleanup_verified"]
+    assert_saved(api, job)
     pristine()
     monkeypatch.setattr(engine, "build_index", original)
     job = wait(api, start(api))
@@ -254,6 +264,7 @@ def test_failed_trial_retains_evidence(api, monkeypatch):
     assert result["summary"]["failed_pairs"] == 1
     assert result["pairs"][0][0]["sqlstate"] == "42703"
     assert result["pairs"][-1][0]["execution_ms"] is not None
+    assert_saved(api, job)
     pristine()
 
 
