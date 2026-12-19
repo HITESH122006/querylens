@@ -38,6 +38,8 @@ class Readiness(BaseModel):
 
 
 class Capabilities(BaseModel):
+    profile: Literal["local", "hosted"]
+    experiments: bool
     supported: list[str]
     unsupported: list[str]
     modes: list[Mode]
@@ -167,6 +169,10 @@ class Submission(Start):
     query: Query
 
 
+class Save(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 class Cancel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -261,3 +267,37 @@ class Experiment(BaseModel):
     cancel_requested: bool = False
     error: str | None = None
     results: Results | None = None
+
+
+class Provenance(BaseModel):
+    dataset_id: DatasetId
+    dataset_version: int
+    schema_version: int
+    schema_fingerprint: str
+    postgres_version: str
+    sql: str
+    captured_at: str
+    proposal: Candidate | None = None
+
+
+class LiveAnalysis(Analysis):
+    analysis_id: str
+    provenance: Provenance
+
+
+class LiveExperiment(Experiment):
+    provenance: Provenance
+
+
+class RecordInfo(BaseModel):
+    record_id: str
+    kind: Literal["analysis", "experiment"]
+    dataset_id: DatasetId
+    outcome: str
+    sql: str
+    saved_at: str
+
+
+class Record(RecordInfo):
+    format_version: Literal[1] = 1
+    evidence: LiveAnalysis | LiveExperiment

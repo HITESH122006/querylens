@@ -12,14 +12,18 @@ FastAPI now serves a bounded analysis path over the existing reader. The React w
 
 Optimization Lab runs approved index and DATE experiments with a bounded, isolated worker. Review the [results](BENCHMARKS.md#phase-2-integration-measurements) and [handoff](HANDOFF.md). Merged through PR #3. Hosted [PR](https://github.com/HITESH122006/querylens/actions/runs/50481663178) and [develop](https://github.com/HITESH122006/querylens/actions/runs/50483641777) verification passed.
 
-## Phase 3 · verified locally
+## Phase 3 · merged
 
-The four active routes share responsive navigation and reader status. Inspect normalized plans, catalog relationships, measured trials and independent comparison profiles. The [local acceptance register](HANDOFF.md) includes production Chrome coverage. Hosted Phase 3 verification remains pending.
+The four active routes share responsive navigation and reader status. Inspect normalized plans, catalog relationships, measured trials and independent comparison profiles. The [local acceptance register](HANDOFF.md) includes production Chrome coverage. GitHub verified [PR #4](https://github.com/HITESH122006/querylens/actions/runs/50485607774) and [develop f7fefbd](https://github.com/HITESH122006/querylens/actions/runs/50500782017).
 
-## Phase 4 · deferred
+## Phase 4 · live platform and rehearsal
 
-Review persistent history and report exports after Phase 3 review and hosted checks. No Phase 4 implementation has started.
+One app now provides explicit SQLite saves locally, browser copies in the hosted profile, refresh recovery, structured reports, static frontend assets and a private HTTPS gateway to real PostgreSQL. Public experiment execution defaults off. The [handoff](HANDOFF.md) covers verification and outstanding risks. Original captures remain educational controls.
+
+## Phase 5 · pending separate authorization
+
+Review the branch and hosted CI. Validate load, abuse resistance, anonymous fairness, disk and memory budgets, TLS, network policy, logging, recovery and operator procedures before deciding on public access or experiment enablement. No public endpoint or infrastructure purchase is part of Phase 4.
 
 ## Later work
 
-Collect evidence for write cost, more data distributions, harder joins and skew before broadening advice. Keep the current SQL subset and fixed targets. A recorded local demo can show the workflow without exposing an execution endpoint.
+Collect evidence for write cost, more distributions, harder joins and skew before broadening advice. Keep the SQL subset and database targets fixed.

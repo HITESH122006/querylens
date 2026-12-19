@@ -130,7 +130,7 @@ it("loads an estimate, submits exact SQL for validation and actual execution and
   expect(screen.getByText("Estimating plan")).toBeVisible();
   expect(screen.getByText("Run actual")).toBeDisabled();
   await screen.findByText("Plan estimated");
-  expect(fetch.mock.calls[0][0]).toBe("http://127.0.0.1:8000/api/v1/analyses");
+  expect(fetch.mock.calls[0][0]).toBe("/api/v1/analyses");
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
     dataset_id: "standard",
     sql: examples[0][1],

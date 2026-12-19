@@ -15,7 +15,7 @@ function operators(profile: Analysis, groups: string[]) {
 export function PlanComparison({
   results: { profiles, estimates },
 }: {
-  results: Results;
+  results: Pick<Results, "profiles" | "estimates">;
 }) {
   const [view, set] = useState("Both");
   const rows: [string, (p: Analysis) => string][] = [

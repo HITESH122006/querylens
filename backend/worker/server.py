@@ -3,6 +3,7 @@
 import fcntl
 import logging
 import os
+import signal
 from collections import deque
 from datetime import UTC, datetime
 from socketserver import StreamRequestHandler, UnixStreamServer
@@ -121,6 +122,15 @@ class Manager:
                         status, error = "timed_out", "timeout"
                 self.finish(run, status, error)
                 self.active = None
+                self.condition.notify_all()
+
+    def drain(self) -> None:
+        # Stop accepting requests first. Cleanup still runs outside cancellation.
+        with self.condition:
+            self.waiting.clear()
+            if self.active:
+                self.active.job.cancel_requested = True
+                self.condition.wait_for(lambda: self.active is None, timeout=35)
 
 
 class Handler(StreamRequestHandler):
@@ -148,8 +158,15 @@ def serve() -> None:
         SOCKET.unlink(missing_ok=True)
         Handler.manager = Manager()
         server = UnixStreamServer(str(SOCKET), Handler)
+
+    def shutdown(signum: int, frame: object) -> None:
+        Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, shutdown)
+    signal.signal(signal.SIGINT, shutdown)
     with server:
         server.serve_forever()
+    Handler.manager.drain()
 
 
 if __name__ == "__main__":

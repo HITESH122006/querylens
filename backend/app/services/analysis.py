@@ -8,7 +8,16 @@ from feasibility.sql_validation import Unsupported, validate
 
 from ..core.errors import Failure, database_error
 from ..db.session import session
-from ..schemas.models import Analysis, AnalysisRequest, Catalog, Mode, Query, Validation
+from ..schemas.models import (
+    Analysis,
+    AnalysisRequest,
+    Catalog,
+    LiveAnalysis,
+    Mode,
+    Query,
+    Validation,
+)
+from .live import provenance
 
 
 def check_policy(sql: str) -> None:
@@ -50,10 +59,17 @@ def validate_query(request: Request, query: Query) -> Validation:
     return Validation(status="supported", semantic="passed", findings=[])
 
 
-def analyze(request: Request, query: AnalysisRequest) -> Analysis:
+def analyze(request: Request, query: AnalysisRequest) -> LiveAnalysis:
     check_policy(query.sql)
     with session(request, query.dataset_id) as (conn, data):
-        return profile(conn, query.sql, data, query.mode)
+        result = profile(conn, query.sql, data, query.mode)
+        details = provenance(
+            query,
+            data,
+            conn.info.parameter_status("server_version")
+            or str(conn.info.server_version),
+        )
+    return request.app.state.live.remember(request.state.owner, details, result)
 
 
 def profile(conn: psycopg.Connection, sql: str, data: Catalog, mode: Mode) -> Analysis:

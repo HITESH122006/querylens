@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export COMPOSE_FILE=compose.yaml:compose.hosted.yaml
+QUERYLENS_UID=$(id -u)
+export QUERYLENS_UID
+case "${1:-start}" in
+  stop) exec docker compose stop gateway api worker ;;
+  start) ;;
+  *) echo "Usage: scripts/rehearse [start|stop]" >&2; exit 2 ;;
+esac
+npm --prefix frontend run build
+umask 077
+mkdir -p .lab/tls
+if ! openssl x509 -in .lab/tls/cert.pem -noout -checkend 86400 >/dev/null 2>&1 || [ ! -s .lab/tls/key.pem ]; then
+  printf '%s\n' '[req]' 'distinguished_name=dn' 'prompt=no' 'x509_extensions=san' '[dn]' 'CN=127.0.0.1' '[san]' 'subjectAltName=IP:127.0.0.1' > .lab/tls/local.cnf
+  openssl req -x509 -newkey rsa:2048 -nodes -days 7 -config .lab/tls/local.cnf \
+    -keyout .lab/tls/key.pem -out .lab/tls/cert.pem
+fi
+docker compose stop gateway api worker
+# Compose may otherwise carry the previous local /history mount into the new
+# container. Discard only the stopped API container. Named volumes are retained.
+docker compose rm -f api
+scripts/api
+docker compose up -d --no-deps --force-recreate --wait gateway

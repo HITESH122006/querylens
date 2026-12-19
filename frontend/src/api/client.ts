@@ -1,5 +1,7 @@
 import type {
   Analysis,
+  RecordInfo,
+  Saved,
   Proposals,
   Experiment,
   Catalog,
@@ -18,36 +20,68 @@ export class ApiError extends Error {
   }
 }
 
-const base = "http://127.0.0.1:8000/api/v1";
+// Never forward SQL or visitor credentials to an arbitrary origin.
+const base = import.meta.env.VITE_API_BASE || "/api/v1";
+if (!/^\/(?:[a-zA-Z0-9_-]+\/)*api\/v1$/.test(base))
+  throw new Error("Invalid same-origin API path.");
 async function request<T>(
   path: string,
   signal: AbortSignal,
   body?: object,
+  method = body ? "POST" : "GET",
 ): Promise<T> {
   let response: Response;
   try {
     response = await fetch(base + path, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+      method: method === "GET" ? undefined : method,
+      credentials: "same-origin",
+      redirect: "error",
+      headers: {
+        "X-QueryLens": "1",
+        ...(body && { "Content-Type": "application/json" }),
+      },
       ...(body && {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError")
       throw new Error("The API did not respond in time.");
-    throw new Error("Cannot reach the local API. Start scripts/api and retry.");
+    throw new Error("Cannot reach the API. Check the connection and retry.");
   }
+  if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok || !data)
     throw new ApiError(
-      data?.message ?? "The API returned an unexpected response.",
+      data?.message ??
+        (response.status === 429
+          ? "Service busy. Wait a moment and retry."
+          : "The API returned an unexpected response."),
       data?.code ?? "unexpected",
     );
   return data;
 }
 export const api = {
+  list: (signal: AbortSignal) => request<RecordInfo[]>("/history", signal),
+  record: (id: string, signal: AbortSignal) =>
+    request<Saved>("/history/" + encodeURIComponent(id), signal),
+  save: (kind: RecordInfo["kind"], id: string) =>
+    request<RecordInfo>(
+      "/history/" +
+        (kind === "analysis" ? "analyses" : "experiments") +
+        "/" +
+        encodeURIComponent(id),
+      AbortSignal.timeout(12000),
+      {},
+    ),
+  remove: (id: string) =>
+    request<void>(
+      "/history/" + encodeURIComponent(id),
+      AbortSignal.timeout(12000),
+      undefined,
+      "DELETE",
+    ),
   candidates: (dataset_id: string, sql: string, signal: AbortSignal) =>
     request<Proposals>("/optimization/candidates", signal, { dataset_id, sql }),
   start: (candidate_id: string) =>

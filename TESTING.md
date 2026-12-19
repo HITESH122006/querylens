@@ -148,3 +148,96 @@ The [browser script](frontend/tests/browser.mjs) opens the built preview in head
 The phone pass also exercises analysis cancellation, navigation away from a live broad-filter experiment, return and explicit cancellation, then browser-side request blocking for unavailable API and recovery via Retry. The server stays running during the network simulation. All 23 final screenshot checkpoints recorded zero document overflow. Wide numerical tables scroll locally. Screenshots revealed an overlapping fold control and a clipped foreign-key action during development. The control moved to the summary and phone schema rows now wrap. This covers Chrome viewports only. Physical touch devices, other engines and screen readers were not tested.
 
 If progress stops after a network failure, retry status in the Lab. A worker restart or expired ID requires fresh analysis. A refresh loses the tracked ID and can leave the worker busy until cleanup. Wait for the reader to recover before initiating another experiment. Return to the development origin policy with `scripts/api` when idle.
+
+## Phase 4 verification
+
+Run serially from an initialized standard lab, with Vite stopped and no other measurements in progress. Use the [runbook](docs/DEPLOYMENT.md) for prerequisites, or `scripts/rehearse stop` first if coming from the hosted rehearsal. The original generator and full benchmark batches are intentionally excluded. The offline integration suite rebuilds the disposable candidate only. The installed pinned frontend dependencies were reused for the final run.
+
+```sh
+docker compose stop api worker
+scripts/lab -m pytest -q -s
+scripts/lab -m feasibility.audit native
+scripts/lab -m feasibility.audit verified
+scripts/lab -m feasibility.audit_phase2
+QUERYLENS_ENV=production scripts/api
+scripts/check-api
+npm --prefix frontend run lint
+(cd frontend && node_modules/.bin/prettier --check src tests vite.config.ts vitest.live.ts)
+npm --prefix frontend test
+(cd frontend && node_modules/.bin/tsc --noEmit)
+npm --prefix frontend run build
+npm --prefix frontend run test:live
+npm --prefix frontend run preview
+```
+
+From a second terminal with Google Chrome installed, run
+
+```sh
+npm --prefix frontend run test:browser
+node frontend/tests/platform.mjs local
+```
+
+Stop preview with Ctrl+C. Exercise the default-off and temporary private enabled profiles. Allow each script to finish before switching.
+
+```sh
+scripts/rehearse
+node frontend/tests/platform.mjs disabled
+QUERYLENS_PUBLIC_EXPERIMENTS=true scripts/rehearse
+node frontend/tests/platform.mjs hosted
+QUERYLENS_PUBLIC_EXPERIMENTS=false scripts/rehearse
+node frontend/tests/platform.mjs disabled
+docker compose -f compose.yaml -f compose.hosted.yaml ps
+docker inspect querylens-phase0-api-1 --format '{{range .Mounts}}{{.Type}} {{.Destination}} {{println}}{{end}}'
+docker network inspect querylens-phase0_private --format '{{.Internal}}'
+curl --cacert .lab/tls/cert.pem -fsS -H 'X-QueryLens: 1' https://127.0.0.1:8443/api/v1/capabilities
+scripts/rehearse stop
+QUERYLENS_ENV=production scripts/api
+```
+
+### Results on 19 December 2026
+
+| Suite | Original | Added | Passed |
+|---|---:|---:|---:|
+| Feasibility | 191 | 0 | 191 |
+| Restricted API | 39 | 22 | 61 |
+| Trusted worker | 16 | 0 | 16 |
+| Frontend and browser state | 25 | 11 | 36 |
+| Live TypeScript | 2 | 0 | 2 |
+| **Total** | **273** | **33** | **306** |
+
+Ruff lint and format, mypy, ESLint, Prettier, TypeScript, Vite and all three saved-evidence audits passed. The Starlette TestClient deprecation and Vite chunk warnings remain. The build produced a roughly 2.8 MB pre-gzip lazy Monaco bundle and 516 kB main chunk. No speed threshold was used for acceptance. The browser workflows and audits are outside the 306.
+
+- [Backend cases](backend/tests/test_platform.py) cover version initialization and refusal of newer versions, record equality across app recreation, duplicates, deletion, oversized and full storage, terminal-only saves, hosted configuration and mounts, cookie issuance, expiry, origin checks, visitor isolation, queue saturation, quotas and cancellation after poll throttling. [Worker tests](backend/worker/test_worker.py) also round-trip rejected, failed, interrupted and inconclusive results through isolated temporary history.
+- The feasibility suite again exercised independent grants, allowlists and rollback. Timeout occurred at 5.004 s and cancellation at 0.209 s with 57014. Source, baseline and candidate matched the original standard manifest after all runs, including digests and indexes. Baseline and candidate catalog comparisons passed.
+- [Existing Chrome automation](frontend/tests/browser.mjs) covered 1440, 820 and 390 px, 23 zero-overflow checkpoints, editor controls, plans, charts, cancellation and offline retry. [Phase 4 Chrome](frontend/tests/platform.mjs) exercised 1440 × 940 and 390 × 844 viewports with direct routes, custom SQL, filters, confirmed deletion, reports, export comparisons and refresh. It asserts same-origin traffic and no unexpected page or CSP errors. In both enabled profiles refresh recovered preparing and completed states with exactly one submission. Two independent hosted browser contexts could not share history, analyses, candidate approvals or job control. Both enabled and disabled HTTPS workflows passed. The disabled Lab also opened the wrong-year rejection and the archived indexed join.
+- See [filtered console evidence](docs/verification/phase4/checks.txt), [mobile history](docs/verification/phase4/history390.png), [recovered Lab](docs/verification/phase4/lab390.png), [actual profile](docs/verification/phase4/analysis.json) and [experiment](docs/verification/phase4/experiment.json). Downloads were compared by deep equality with responses. Chrome printed the hosted analysis on one A4 page and the experiment on five. Rendered pages were inspected and text checks found both variants for pairs 1–20. Browser printing was tested via the Chrome PDF engine. Native printer dialogs and physical devices were outside this verification.
+- Docker inspection verified the internal API network with no published port, isolated temporary history mount, no administrator secret, worker source or daemon socket in the API, network mode none on the worker and database, and only 127.0.0.1:8443 on the gateway. A test certificate check with curl confirmed the final disabled capability. The stopped gateway was removed and the local preview restored.
+
+### Restart and baseline checks
+
+For the restart check save a local analysis and completed experiment, export each report and keep the JSON files. With no activity, restart the worker first. The former job GET must return 404 while the history record still matches the export. Then check both saved records after each API operation. Use the actual record UUIDs and file paths. The following comparison takes a report filename as its last argument.
+
+```sh
+docker compose restart worker
+docker compose up -d --no-deps --wait worker
+docker compose restart api
+docker compose up -d --no-deps --wait api
+# Compare both records, recreate the service, then repeat both comparisons.
+QUERYLENS_UID=$(id -u) QUERYLENS_ENV=production docker compose up -d --no-deps --force-recreate --wait api
+node --input-type=module -e '
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const r=JSON.parse(readFileSync(process.argv[1])).record;
+assert.deepEqual(await (await fetch("http://127.0.0.1:8000/api/v1/history/"+r.record_id)).json(),r);
+' /path/to/export.json
+docker compose exec -T worker python -c 'import json
+from feasibility.datasets.generator import manifest
+from feasibility.provision import exclusive
+from feasibility.export_catalog import read_catalog
+with exclusive():
+ expected=json.load(open("/manifests/standard.json"))[0]
+ assert all(manifest(name)==expected for name in ("baseline","candidate","source"))
+ assert read_catalog("baseline")==read_catalog("candidate")'
+```
+
+Both exported local records matched after restart and container replacement. The test records were deleted afterward. The [hosted exports](docs/verification/phase4/) are separate evidence and do not exist in the local lab.

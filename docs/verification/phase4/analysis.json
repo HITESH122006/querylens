@@ -1,0 +1,136 @@
+{
+  "format_version": 1,
+  "report_id": "ql-b73e1d19-379b-4998-bacd-486f0fcc438d",
+  "provenance": "Browser-local client copy · editable, unauthenticated",
+  "methodology": "Single EXPLAIN ANALYZE profile with buffers and node timing.",
+  "limitations": "Synthetic data and shared caches. Host load varies. Equivalence applies only to these rows. Write overhead is unmeasured. Planner costs are optimizer units. Node times and actual rows are per loop. Inclusive counters overlap. Missing values are unavailable.",
+  "record": {
+    "record_id": "b73e1d19-379b-4998-bacd-486f0fcc438d",
+    "kind": "analysis",
+    "sql": "SELECT id, amount, created_on FROM orders WHERE customer_id = 814",
+    "dataset_id": "standard",
+    "saved_at": "2026-12-19T16:36:31.956Z",
+    "outcome": "actual",
+    "format_version": 1,
+    "evidence": {
+      "dataset_id": "standard",
+      "source": "PostgreSQL",
+      "mode": "actual",
+      "raw": {
+        "Plan": {
+          "Node Type": "Seq Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "orders",
+          "Alias": "orders",
+          "Startup Cost": 0,
+          "Total Cost": 1985,
+          "Plan Rows": 8,
+          "Plan Width": 14,
+          "Actual Startup Time": 0.293,
+          "Actual Total Time": 5.775,
+          "Actual Rows": 9,
+          "Actual Loops": 1,
+          "Filter": "(customer_id = 814)",
+          "Rows Removed by Filter": 99991,
+          "Shared Hit Blocks": 735,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning": {
+          "Shared Hit Blocks": 51,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.122,
+        "Triggers": [],
+        "Execution Time": 5.792
+      },
+      "normalized": {
+        "planning_ms": 0.122,
+        "execution_ms": 5.792,
+        "root": {
+          "id": "0",
+          "parent": null,
+          "children": [],
+          "Node Type": "Seq Scan",
+          "Relation Name": "orders",
+          "Total Cost": 1985,
+          "Plan Rows": 8,
+          "Actual Rows": 9,
+          "Actual Loops": 1,
+          "Actual Total Time": 5.775,
+          "Shared Hit Blocks": 735,
+          "Shared Read Blocks": 0,
+          "Parent Relationship": null,
+          "Index Name": null,
+          "Startup Cost": 0,
+          "Actual Startup Time": 0.293,
+          "Rows Removed by Filter": 99991,
+          "Rows Removed by Join Filter": null,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Filter": "(customer_id = 814)",
+          "Hash Cond": null,
+          "Merge Cond": null,
+          "Join Filter": null,
+          "Index Cond": null,
+          "Recheck Cond": null,
+          "Sort Key": null,
+          "Strategy": null,
+          "Parallel Aware": false,
+          "Workers Planned": null,
+          "Workers Launched": null
+        }
+      },
+      "operations": [
+        "Seq Scan"
+      ],
+      "recommendations": [
+        {
+          "rule": "SCAN01",
+          "node": "0",
+          "evidence": {
+            "Relation Name": "orders",
+            "Filter": "(customer_id = 814)",
+            "Plan Rows": 8,
+            "Actual Rows": 9,
+            "Actual Loops": 1,
+            "Rows Removed by Filter": 99991
+          },
+          "explanation": "At most 5% of examined rows passed the equality filter.",
+          "action": "Benchmark a B-tree on orders(customer_id).",
+          "preconditions": "Selective equality on a plain column",
+          "limitations": "Heap access and cache state affect the benefit.",
+          "tradeoff": "Consumes disk and slows writes.",
+          "status": "unverified"
+        }
+      ],
+      "analysis_id": "b73e1d19-379b-4998-bacd-486f0fcc438d",
+      "provenance": {
+        "dataset_id": "standard",
+        "dataset_version": 1,
+        "schema_version": 1,
+        "schema_fingerprint": "ad09005d23a38e0c27b7d3bf39d8627894ee2446b4b44c8e33c924def22dab4c",
+        "postgres_version": "17.12 (Debian 17.12-1.pgdg12+1)",
+        "sql": "SELECT id, amount, created_on FROM orders WHERE customer_id = 814",
+        "captured_at": "2026-12-19T16:36:31.405308+00:00",
+        "proposal": null
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+QueryLens · 19 December 2026 · selected console output, transient paths omitted
+Feasibility
+................................................................cancel=False, elapsed=5.004s, SQLSTATE=57014
+.cancel=True, elapsed=0.209s, SQLSTATE=57014
+..............................................................................................................................
+191 passed in 7.42s
+All checks passed!
+24 files already formatted
+Success: no issues found in 20 source files
+61 passed, 1 warning in 9.72s
+All checks passed!
+4 files already formatted
+Success: no issues found in 22 source files
+16 passed, 1 warning in 11.95s
+Phase 2 audit
+A measured_improvement 20 wins
+B inconclusive 14 wins
+C measured_improvement 20 wins
+different rejected 20 wins
+browser measured_improvement 20 wins
+cancel cancelled 1
+active_cancel cancelled 1
+timeout timed_out 1
+Phase 3 local preview
+workbench1440 overflow 0
+overview1440 overflow 0
+schema1440 overflow 0
+proposal1440 overflow 0
+result1440 overflow 0
+pairs1440 overflow 0
+comparison1440 overflow 0
+workbench820 overflow 0
+overview820 overflow 0
+schema820 overflow 0
+proposal820 overflow 0
+result820 overflow 0
+pairs820 overflow 0
+comparison820 overflow 0
+workbench390 overflow 0
+overview390 overflow 0
+schema390 overflow 0
+proposal390 overflow 0
+result390 overflow 0
+pairs390 overflow 0
+comparison390 overflow 0
+cancel overflow 0
+offline overflow 0
+Browser checks passed
+Phase 4 local
+overview desktop and mobile OK
+schema desktop and mobile OK
+Live 17.12 (Debian 17.12-1.pgdg12+1) 9 rows 4.092 ms
+workbench desktop and mobile OK
+analysis-report desktop and mobile OK
+analysis JSON matches evidence, printed A4
+Recovery status preparing
+Experiment completed measured_improvement equivalent_on_dataset 20 pairs, cleanup verified
+lab desktop and mobile OK
+experiment-report desktop and mobile OK
+experiment JSON matches evidence, printed A4
+reports desktop and mobile OK
+history desktop and mobile OK
+local browser checks passed
+Phase 4 hosted
+overview desktop and mobile OK
+schema desktop and mobile OK
+Live 17.12 (Debian 17.12-1.pgdg12+1) 9 rows 5.792 ms
+workbench desktop and mobile OK
+analysis-report desktop and mobile OK
+analysis JSON matches evidence, printed A4
+Independent visitor denied live analysis and saved copy
+Second visitor denied candidate, job and cancellation
+Recovery status preparing
+Experiment completed measured_improvement equivalent_on_dataset 20 pairs, cleanup verified
+lab desktop and mobile OK
+experiment-report desktop and mobile OK
+experiment JSON matches evidence, printed A4
+reports desktop and mobile OK
+history desktop and mobile OK
+hosted browser checks passed
+Phase 4 disabled
+overview desktop and mobile OK
+schema desktop and mobile OK
+Live 17.12 (Debian 17.12-1.pgdg12+1) 9 rows 2.96 ms
+workbench desktop and mobile OK
+analysis-report desktop and mobile OK
+analysis JSON matches evidence, printed A4
+Independent visitor denied live analysis and saved copy
+archive desktop and mobile OK
+reports desktop and mobile OK
+history desktop and mobile OK
+disabled browser checks passed

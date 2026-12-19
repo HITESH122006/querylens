@@ -1,6 +1,40 @@
 # QueryLens handoff
 
-## Phase 3 acceptance · 19 December 2026
+## Phase 4 acceptance · 19 December 2026
+
+**GO for a separately authorized Phase 5 security and load review. NO-GO for public exposure or enabling experiments for visitors.** The 23 Phase 4 criteria passed in the local and loopback HTTPS environments. This is a local release candidate. Phase 4 hosted CI has not run. Nothing has been pushed or deployed.
+
+Branch `feature/phase-4-live-platform` starts at `f7fefbd`. The prior [PR #4](https://github.com/HITESH122006/querylens/actions/runs/50485607774) and [develop merge](https://github.com/HITESH122006/querylens/actions/runs/50500782017) checks passed. Local implementation commits are `5debdcd` for the service and gateway, `55f0527` for mount isolation and additional checks, and `8bb9694` for browser functionality. See [startup](README.md), [deployment and limitations](docs/DEPLOYMENT.md), [full commands](TESTING.md#phase-4-verification), [browser and test output](docs/verification/phase4/checks.txt) and [the API contract](docs/API.md).
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| P4-01 | PASS | All 273 original cases retained within 306 passing tests, all three archive audits and Phase 3 Chrome workflow passed. |
+| P4-02 | PASS | SQLite migrated on first access. Exports matched after API restart and container recreation. |
+| P4-03 | PASS | Explicit ID-only saves verified for estimates, actuals and terminal jobs. Forged metrics and premature saves rejected. |
+| P4-04 | PASS | Chrome reopened saved results, filtered by type, outcome and SQL, confirmed deletion and checked missing records. |
+| P4-05 | PASS | Two isolated profiles, private browser copies, absent hosted routes, verified temporary mount. |
+| P4-06 | PASS | Live refresh recovered preparing and completed states in both enabled profiles. Exactly one POST. |
+| P4-07 | PASS | Expiry tests, unknown-ID recovery, real worker restart with 404 and saved copy retained. |
+| P4-08 | PASS | [Analysis](docs/verification/phase4/analysis.json) and [experiment](docs/verification/phase4/experiment.json) distinguish costs, measurements, equivalence and provenance. Negative outcomes tested. |
+| P4-09 | PASS | Downloaded JSON evidence deep-equal to live responses. Raw samples and nulls retained. |
+| P4-10 | PASS | Chrome A4 PDFs rendered and visually inspected. Trial entries for both variants present through pair 20. |
+| P4-11 | PASS | Custom three-column SELECT validated and executed on PostgreSQL 17.12 with the gate on and off. |
+| P4-12 | PASS | Same-origin API calls through Vite and Nginx, private API port in hosted profile. |
+| P4-13 | PASS | Secure cookie flags, host, origin, session expiry, analysis ownership and candidate issuance tested. |
+| P4-14 | PASS | Independent visitor received 404 on job retrieval and cancellation. Owner completed the run. |
+| P4-15 | PASS | Visitor and global windows, capacity, API admission, shared 1+2 worker queue, polling and cancellation tested. |
+| P4-16 | PASS | Independent denial tests, restricted reader and fixed targets. Socket-only PostgreSQL, worker and secret separation inspected. |
+| P4-17 | PASS | Gate-off start returned 403 with real analysis and archive available. Explicit private enablement completed 40 trials. |
+| P4-18 | PASS | Gateway health, certificate check, internal bridge, runtime mounts and sole loopback publication verified. |
+| P4-19 | PASS | Cancellation, timeout, failed trial, post-DDL failure and orphan recovery. Final three manifests and clone catalogs matched. |
+| P4-20 | PASS | All six pages exercised locally and in hosted rehearsal, including saved detail views and recorded examples. |
+| P4-21 | PASS | 191 feasibility, 61 API, 16 worker, 36 frontend and 2 live. Ruff, mypy, ESLint, Prettier, tsc and production build passed. |
+| P4-22 | PASS | Chrome 1440 and 390 px in both profiles, additional 820 px Phase 3 regression. [Phone filters](docs/verification/phase4/history390.png) and [monitor](docs/verification/phase4/lab390.png). |
+| P4-23 | PASS | Architecture, decisions, requirements, roadmap, development log, benchmarks, API contract, testing, runbook and handoff updated. |
+
+The original 68 gates are historical checkpoints. The branch preserves all Phase 0 and Phase 2 measurements. Browser copies are mutable, sessions and worker state are volatile, and an interrupted response can leave an untracked bounded job. A deployment decision still requires independent review of public SQL hazards, resource consumption, TLS and proxy trust, disk limits, monitoring, abuse controls and operational recovery. The proposed starting host is 4 vCPU, 8 GiB RAM and 40 GiB SSD. No real public traffic, cross-engine browser testing or sustained load evidence exists.
+
+## Historical Phase 3 acceptance · 19 December 2026
 
 **GO for Phase 4 planning after Phase 3 review and hosted CI.** All 17 local criteria passed on `feature/phase-3-frontend`. The base is develop f63961c, containing 739e7ce from PR #3. Hosted [PR](https://github.com/HITESH122006/querylens/actions/runs/50481663178) and [merge](https://github.com/HITESH122006/querylens/actions/runs/50483641777) checks passed for Phase 2. Phase 3 has no hosted result yet.
 
