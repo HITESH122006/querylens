@@ -224,3 +224,8 @@ __marimo__/
 
 # Local lab secrets and transient measurements
 .lab/
+
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
