@@ -68,6 +68,8 @@ export type Finding = {
   evidence: Record<string, unknown>;
 };
 export type Analysis = {
+  analysis_id?: string;
+  provenance?: Provenance;
   dataset_id: string;
   mode: Mode;
   source: "PostgreSQL";
@@ -86,6 +88,8 @@ export type Validation = {
   findings: { code: string; message: string }[];
 };
 export type Capabilities = {
+  profile: "hosted" | "local";
+  experiments: boolean;
   supported: string[];
   unsupported: string[];
   limits: Record<string, number>;
@@ -143,12 +147,15 @@ export type Results = {
   } | null;
   estimates?: Record<string, unknown>[];
   profiles: Analysis[];
+  warmups?: Trial[][];
   pairs: Trial[][];
   cleanup_verified: boolean;
   baseline_intact: boolean | null;
   wall_ms: number;
 };
 export type Experiment = {
+  created_at?: string;
+  provenance?: Provenance;
   experiment_id: string;
   status:
     | "queued"
@@ -167,3 +174,24 @@ export type Experiment = {
   error: string | null;
   results: Results | null;
 };
+
+export type Provenance = {
+  sql: string;
+  dataset_id: string;
+  dataset_version: number;
+  schema_version: number;
+  schema_fingerprint: string;
+  postgres_version: string;
+  captured_at: string;
+  proposal: Candidate | null;
+};
+export type Evidence = Analysis | Experiment;
+export type RecordInfo = {
+  record_id: string;
+  kind: "analysis" | "experiment";
+  outcome: string;
+  dataset_id: string;
+  sql: string;
+  saved_at: string;
+};
+export type Saved = RecordInfo & { format_version: 1; evidence: Evidence };

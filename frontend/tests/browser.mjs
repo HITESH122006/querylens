@@ -230,7 +230,7 @@ try {
     .first()
     .waitFor({ timeout: 30000 });
   await check("cancel");
-  await page.route("http://127.0.0.1:8000/**", (route) => route.abort());
+  await page.route("**/api/v1/**", (route) => route.abort());
   await page.goto(url + "/workbench");
   await page
     .locator(".connection:visible")

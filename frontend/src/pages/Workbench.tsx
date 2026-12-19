@@ -22,6 +22,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { api } from "../api/client";
+import { Save } from "../components/Save";
 import { Plan } from "../features/Plan";
 import { Loading, Problem } from "../components/Status";
 import type { Dataset, Mode, Analysis, Validation } from "../types/api";
@@ -331,6 +332,9 @@ export function Workbench({
       </section>
       {result ? (
         <>
+          {result.analysis_id && (
+            <Save key={result.analysis_id} value={result} />
+          )}
           {result.mode === "actual" && review && (
             <div className="review notice">
               <span>Test a candidate on an isolated copy of the shop.</span>

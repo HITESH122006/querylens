@@ -3,16 +3,21 @@ import { Link } from "react-router-dom";
 import { FlaskConical, Play, Square } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import { Loading, Problem } from "../components/Status";
+import { Save } from "../components/Save";
+import { rememberJob } from "../hooks/useRecovery";
 import { metric } from "../features/Plan";
 import { useResource } from "../hooks/useResource";
 import type { Candidate, Experiment, Results } from "../types/api";
 
 import { PlanComparison } from "../features/PlanComparison";
+const Archive = lazy(() => import("../features/Archive"));
 const Charts = lazy(() => import("../features/Charts"));
 
 export type Selection = {
   sql: string;
   rule?: string;
+  recovered?: boolean;
+  volatile?: boolean;
   starting?: boolean;
   issue?: string;
   expired?: boolean;
@@ -23,12 +28,14 @@ const labels = ["Baseline", "Candidate"];
 const readable = (value: string) => value.replaceAll("_", " ");
 
 export function Lab({
+  enabled = true,
   id,
   selection,
   choose,
 }: {
   id: string;
   selection?: Selection;
+  enabled?: boolean;
   choose: Choose;
 }) {
   return (
@@ -39,7 +46,11 @@ export function Lab({
           Back to workbench →
         </Link>
       </header>
-      {!selection ? (
+      {!enabled ? (
+        <Suspense fallback={<Loading label="Reading archive" />}>
+          <Archive />
+        </Suspense>
+      ) : !selection ? (
         <section className="panel empty">
           <FlaskConical />
           <h2>No candidate selected</h2>
@@ -53,6 +64,11 @@ export function Lab({
         <Monitor selection={selection} choose={choose} />
       ) : (
         <Review id={id} selection={selection} choose={choose} />
+      )}
+      {enabled && !selection && (
+        <Suspense fallback={<Loading label="Reading archive" />}>
+          <Archive />
+        </Suspense>
       )}
     </>
   );
@@ -82,6 +98,7 @@ function Review({
         ...selection,
         starting: false,
         issue: undefined,
+        volatile: !rememberJob(job.experiment_id),
         run: { proposal, job },
       });
     } catch (e) {
@@ -145,7 +162,13 @@ function Review({
   );
 }
 
-function Proposal({ proposal: c, sql }: { proposal: Candidate; sql: string }) {
+export function Proposal({
+  proposal: c,
+  sql,
+}: {
+  proposal: Candidate;
+  sql: string;
+}) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -214,13 +237,18 @@ function Monitor({
   );
   const fail = useCallback(
     (e: Error) => {
-      const expired = e instanceof ApiError && e.code === "unknown_experiment";
+      const expired =
+        e instanceof ApiError &&
+        ["unknown_experiment", "session_expired"].includes(e.code);
       choose({
         ...selection,
         expired,
-        issue: expired
-          ? "Experiment expired or the worker restarted. Analyze the query again for a new candidate."
-          : e.message + " Status unknown. The worker may still be running.",
+        issue:
+          expired && e instanceof ApiError && e.code === "session_expired"
+            ? e.message
+            : expired
+              ? "Experiment expired or the worker restarted. Analyze the query again for a new candidate."
+              : e.message + " Status unknown. The worker may still be running.",
       });
     },
     [choose, selection],
@@ -255,6 +283,14 @@ function Monitor({
   }
   return (
     <>
+      {selection.recovered && (
+        <div className="notice">
+          Recovered experiment · Server status restored
+        </div>
+      )}
+      {selection.volatile && (
+        <Problem message="Tab storage unavailable. Keep this page open to monitor the experiment." />
+      )}
       <section className="panel detail">
         <div className="flex flex-wrap justify-between items-center gap-2">
           <h2 aria-live="polite" className="stage">
@@ -282,8 +318,8 @@ function Monitor({
         />
         {!job.completed_at && !expired && (
           <p>
-            The run continues across pages. Refreshing loses the monitor. Use
-            Cancel experiment to request cancellation.
+            The run continues across pages. Only the job ID is kept in this tab.
+            Use Cancel experiment to request cancellation.
           </p>
         )}
         <div className="run-info">
@@ -314,6 +350,9 @@ function Monitor({
           <Proposal proposal={proposal} sql={sql} />
         </details>
       </section>
+      {job.completed_at && job.provenance && (
+        <Save key={job.experiment_id} value={job} />
+      )}
       {job.completed_at && job.results && <Comparison results={job.results} />}
     </>
   );

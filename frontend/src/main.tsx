@@ -28,7 +28,12 @@ import {
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { useConnection } from "./hooks/useConnection";
-import { Lab, type Selection } from "./pages/Lab";
+import { Hosted } from "./components/Save";
+import { api } from "./api/client";
+import { useRecovery } from "./hooks/useRecovery";
+import { useResource } from "./hooks/useResource";
+import { Library } from "./pages/Library";
+import { Lab } from "./pages/Lab";
 import { Workbench, examples } from "./pages/Workbench";
 import { Schema, Overview } from "./pages/Catalog";
 import "./style.css";
@@ -42,17 +47,55 @@ const pages = [
   { path: "/history", name: "History", icon: History },
   { path: "/reports", name: "Reports", icon: FileChartColumn },
 ];
-function App() {
+function Bootstrap() {
+  const { data, error, retry } = useResource(api.capabilities);
+  if (!data)
+    return (
+      <main className="content">
+        {error ? (
+          <>
+            <span className="connection">API unavailable</span>
+            <Problem message={error} retry={retry} />
+          </>
+        ) : (
+          <Loading label="Connecting to QueryLens" />
+        )}
+      </main>
+    );
+  const hosted = data.profile === "hosted";
+  return (
+    <Hosted.Provider value={hosted}>
+      <App hosted={hosted} experiments={data.experiments} />
+    </Hosted.Provider>
+  );
+}
+function App({
+  hosted,
+  experiments,
+}: {
+  hosted: boolean;
+  experiments: boolean;
+}) {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   const path = pathname.replace(/\/$/, "").toLowerCase();
-  const [selection, choose] = useState<Selection>();
+  const {
+    selection,
+    choose,
+    recovering,
+    recoveryError,
+    retryRecovery,
+    dismiss,
+  } = useRecovery(path);
   const job = selection?.run?.job;
   const tracking = !!(
     selection?.starting ||
     (job && !job.completed_at && !selection?.expired)
   );
-  const { data, error, status, retry } = useConnection(path, tracking);
+  const { data, error, status, retry } = useConnection(
+    path,
+    tracking || recovering,
+  );
   const state = tracking
     ? selection?.issue
       ? "Status unknown"
@@ -74,7 +117,7 @@ function App() {
   const initial = examples.find(([name]) => name === example)?.[1];
   useEffect(() => {
     show(false);
-    if (hash === "#guide") document.getElementById("guide")?.scrollIntoView();
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [path, search, hash, active?.id]);
   const indicator = (
@@ -135,7 +178,7 @@ function App() {
             <div key={path}>
               {(i === 0 || i === 4) && (
                 <div className="eyebrow">
-                  {i === 0 ? "Workspace" : "Phase 4"}
+                  {i === 0 ? "Workspace" : "Library"}
                 </div>
               )}
               <NavLink
@@ -147,7 +190,6 @@ function App() {
                 <Icon />
                 <span>{name}</span>
                 {path === "/lab" && tracking && <i className="pending" />}
-                {i >= 4 && <small>Soon</small>}
               </NavLink>
             </div>
           ))}
@@ -175,10 +217,11 @@ function App() {
             <PanelLeft />
           </button>
           <span className="crumb">
-            Local lab <ChevronRight size={14} />
+            {hosted ? "Hosted lab" : "Local lab"} <ChevronRight size={14} />
           </span>
           <span className="source">
             <Database size={15} />
+            {hosted && <span className="mobile-profile">Hosted · </span>}{" "}
             {active ? active.id + " · v" + active.version : "PostgreSQL"}
           </span>
           <span className="spacer" />
@@ -205,9 +248,29 @@ function App() {
             </Link>
           )}
           {error && !tracking && <Problem message={error} retry={retry} />}
-          {active && data ? (
-            <>
-              <Routes>
+          {recoveryError && (
+            <div className="save-row">
+              <Problem
+                message={recoveryError}
+                retry={recovering ? retryRecovery : undefined}
+              />
+              <button onClick={dismiss}>Dismiss</button>
+            </div>
+          )}
+          {recovering && !recoveryError && (
+            <Loading label="Checking previous experiment" />
+          )}
+          {!experiments &&
+            ["/overview", "/workbench", "/lab"].includes(path) && (
+              <div className="notice">
+                Live optimization experiments are temporarily unavailable.
+                Analysis and recommendations remain live.{" "}
+                <Link to="/lab#recorded">Recorded examples →</Link>
+              </div>
+            )}
+          <Routes>
+            {active && data && (
+              <>
                 <Route
                   path="/overview"
                   element={<Overview dataset={active} status={state} />}
@@ -231,52 +294,60 @@ function App() {
                       datasets={data}
                       select={select}
                       blocked={tracking || status === "Experiment active"}
-                      review={(sql, rule) => {
-                        if (!tracking) {
-                          choose({ sql, rule });
-                          navigate("/lab");
-                        }
-                      }}
+                      review={
+                        !experiments
+                          ? undefined
+                          : (sql, rule) => {
+                              if (!tracking) {
+                                choose({ sql, rule });
+                                navigate("/lab");
+                              }
+                            }
+                      }
                     />
                   }
                 />
-                <Route path="/lab" element={null} />
-                {pages.slice(4).map(({ name, path, icon: Icon }) => (
-                  <Route
-                    key={path}
-                    path={path}
-                    element={
-                      <section className="panel empty">
-                        <Icon />
-                        <h1>{name}</h1>
-                        <p>Planned for Phase 4.</p>
-                        <Link to="/workbench">Back to workbench →</Link>
-                      </section>
-                    }
-                  />
-                ))}
-                <Route
-                  path="*"
-                  element={<Navigate to="/workbench" replace />}
-                />
-              </Routes>
-              {(path === "/lab" || tracking) && (
-                <div hidden={path !== "/lab"}>
-                  {previousDataset && (
-                    <div className="notice">
-                      This experiment belongs to {proposal.dataset_id} v
-                      {proposal.dataset_version}. The active dataset has
-                      changed.
-                    </div>
-                  )}
-                  <Lab id={active.id} selection={selection} choose={choose} />
+              </>
+            )}
+            <Route
+              path="/history/:recordId?"
+              element={<Library reports={false} key={path} />}
+            />
+            <Route
+              path="/reports/:recordId?"
+              element={<Library reports key={path} />}
+            />
+            <Route path="/lab" element={null} />
+            <Route
+              path="*"
+              element={
+                active ? (
+                  <Navigate to="/workbench" replace />
+                ) : error || recovering ? null : tracking ? (
+                  <Link className="accent" to="/lab">
+                    See recovered experiment →
+                  </Link>
+                ) : (
+                  <Loading label="Connecting to the lab" />
+                )
+              }
+            />
+          </Routes>
+          {!recovering && (path === "/lab" || tracking) && (
+            <div hidden={path !== "/lab"}>
+              {previousDataset && (
+                <div className="notice">
+                  This experiment belongs to {proposal.dataset_id} v
+                  {proposal.dataset_version}. The active dataset has changed.
                 </div>
               )}
-            </>
-          ) : error ? null : data ? (
-            <Problem message="No dataset available." retry={retry} />
-          ) : (
-            <Loading label="Connecting to the local lab" />
+              <Lab
+                enabled={experiments}
+                id={active?.id ?? proposal?.dataset_id ?? "standard"}
+                selection={selection}
+                choose={choose}
+              />
+            </div>
           )}
         </div>
       </main>
@@ -285,6 +356,6 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <App />
+    <Bootstrap />
   </BrowserRouter>,
 );

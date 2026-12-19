@@ -1,5 +1,9 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { api } from "../src/api/client";
+const fetchLocal = globalThis.fetch;
+vi.stubGlobal("fetch", (path: string, init: RequestInit) =>
+  fetchLocal(new URL(path, "http://127.0.0.1:8000"), init),
+);
 it("discovers, validates, estimates and executes through the real loopback API", async () => {
   const signal = AbortSignal.timeout(10000);
   const [dataset] = await api.datasets(signal);
