@@ -132,3 +132,132 @@ class Analysis(BaseModel):
     normalized: Plan
     operations: list[str]
     recommendations: list[Recommendation]
+
+
+class Candidate(BaseModel):
+    candidate_id: str
+    query_fingerprint: str
+    dataset_id: DatasetId
+    dataset_version: int
+    schema_fingerprint: str
+    rule: Literal["SCAN01", "BROAD01", "DATE01", "ORDER01"]
+    kind: Literal["btree", "date_range"]
+    relation: str
+    columns: list[str]
+    index_method: Literal["btree"] | None
+    rewritten_sql: str | None
+    preconditions: str
+    evidence: dict[str, Any]
+    tradeoff: str
+    limitations: str
+    validation: Literal["eligible"] = "eligible"
+
+
+class Proposals(BaseModel):
+    candidates: list[Candidate] = []
+    unsupported: list[str] = []
+
+
+class Start(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    candidate_id: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class Submission(Start):
+    query: Query
+
+
+class Cancel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+Stage = Literal[
+    "queued",
+    "preparing",
+    "warming_up",
+    "benchmarking",
+    "verifying",
+    "completed",
+    "failed",
+    "cancelled",
+    "timed_out",
+]
+
+
+class Trial(BaseModel):
+    execution_ms: float | None = None
+    planning_ms: float | None = None
+    shared_hits: int | None = None
+    shared_reads: int | None = None
+    temp_reads: int | None = None
+    temp_writes: int | None = None
+    error: str | None = None
+    sqlstate: str | None = None
+
+
+class Statistics(BaseModel):
+    median: float
+    minimum: float
+    maximum: float
+    iqr: float
+
+
+class Summary(BaseModel):
+    baseline: Statistics | None = None
+    candidate: Statistics | None = None
+    wins: int
+    losses: int
+    ties: int
+    failed_pairs: int
+    change_pct: float | None = None
+    speedup: float | None = None
+    delta_ms: float | None = None
+    classification: Literal["improvement", "regression", "inconclusive"]
+
+
+class Check(BaseModel):
+    status: Literal["equivalent_on_dataset", "different", "inconclusive", "unsupported"]
+    reason: str | None = None
+    rows: list[int] | None = None
+    bytes: list[int] | None = None
+    ordered: bool | None = None
+    types: list[int] | None = None
+    same_snapshot_except_all: bool | None = None
+    wall_ms: float
+
+
+class BuiltIndex(BaseModel):
+    ddl: str
+    build_ms: float
+    bytes: int
+
+
+class Results(BaseModel):
+    outcome: Literal[
+        "measured_improvement", "measured_regression", "inconclusive", "rejected"
+    ] = "inconclusive"
+    explanation: str = "Experiment interrupted before a verdict."
+    summary: Summary | None = None
+    equivalence: Check | None = None
+    index: BuiltIndex | None = None
+    estimates: list[dict[str, Any]] = []
+    profiles: list[Analysis] = []
+    warmups: list[list[Trial]] = []
+    pairs: list[list[Trial]] = []
+    baseline_intact: bool | None = None
+    candidate_data_intact: bool | None = None
+    cleanup_verified: bool = False
+    wall_ms: float = 0
+
+
+class Experiment(BaseModel):
+    experiment_id: str
+    candidate_id: str
+    status: Stage = "queued"
+    measured_trials: int = 0
+    total_trials: int = 40
+    created_at: str
+    completed_at: str | None = None
+    cancel_requested: bool = False
+    error: str | None = None
+    results: Results | None = None

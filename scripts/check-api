@@ -9,3 +9,9 @@ docker compose run --rm -T --entrypoint sh api -ec '
   python -m mypy --cache-dir=/tmp/mypy backend/app
   python -m pytest -q backend/tests
 '
+docker compose exec -T worker sh -ec '
+  python -m ruff check --no-cache backend/worker
+  python -m ruff format --check --no-cache backend/worker
+  python -m mypy --cache-dir=/tmp/mypy backend/app backend/worker/engine.py backend/worker/server.py
+  python -m pytest -q backend/worker
+'

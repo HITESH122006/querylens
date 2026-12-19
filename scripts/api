@@ -8,4 +8,5 @@ scripts/setup.sh
 mkdir -p .lab/catalog
 scripts/lab -m feasibility.export_catalog > .lab/catalog/schema.tmp
 mv .lab/catalog/schema.tmp .lab/catalog/schema.json
-docker compose up -d --build --wait api
+docker compose up -d --build --no-deps --force-recreate --wait worker
+docker compose up -d --build --no-deps --force-recreate --wait api

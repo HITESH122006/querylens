@@ -1,3 +1,4 @@
+import fcntl
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,6 +12,7 @@ from feasibility.database import TABLES, reader
 
 from ..core.errors import Failure
 from ..schemas.models import Catalog
+from ..services.experiments import ADMISSION
 
 
 class Cancellation:
@@ -50,17 +52,26 @@ def session(
     cancellation: Cancellation = request.state.cancellation
     cancellation.check()
     try:
-        with reader("baseline") as conn:
-            cancellation.connection = conn
+        with ADMISSION.open("rb") as gate:
             try:
-                cancellation.check()
-                data = catalog(conn)
-                if dataset_id and data.dataset_id != dataset_id:
-                    raise Failure(404, "unknown_dataset", "Dataset is not active.")
-                cancellation.check()
-                yield conn, data
-            finally:
-                cancellation.connection = None
+                fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise Failure(
+                    429,
+                    "benchmark_active",
+                    "Experiment in progress. Retry after cleanup.",
+                ) from exc
+            with reader("baseline") as conn:
+                cancellation.connection = conn
+                try:
+                    cancellation.check()
+                    data = catalog(conn)
+                    if dataset_id and data.dataset_id != dataset_id:
+                        raise Failure(404, "unknown_dataset", "Dataset is not active.")
+                    cancellation.check()
+                    yield conn, data
+                finally:
+                    cancellation.connection = None
     except OSError as exc:
         raise Failure(
             503, "database_unavailable", "Local database is unavailable."

@@ -45,7 +45,9 @@ def install_errors(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
         return error(
-            422, "invalid_request", "Check the dataset, SQL length and analysis mode."
+            422,
+            "invalid_request",
+            "Check the request fields, identifiers and SQL length.",
         )
 
     @app.exception_handler(DatabaseError)
