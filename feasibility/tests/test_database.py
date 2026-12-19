@@ -179,3 +179,30 @@ def test_isolation_and_real_plans():
                 assert "Actual Total Time" not in trial["Plan"] and "Execution Time" in trial
         finally:
             clone(cluster, "candidate")
+
+
+def test_cannot_relax_collection_bounds():
+    with pytest.raises(ValueError):
+        compare(None, None, CITY, CITY, row_limit=100001)
+
+
+def test_exclusive_session():
+    with exclusive(), pytest.raises(RuntimeError):
+        exclusive()
+
+
+def test_role_has_no_other_database_access():
+    with admin() as conn:
+        assert conn.execute("""SELECT datname FROM pg_database
+            WHERE datallowconn AND has_database_privilege('lens', oid, 'CONNECT')
+            ORDER BY datname""").fetchall() == [("baseline",), ("candidate",)]
+
+
+@pytest.mark.parametrize("case", sorted(CASES))
+def test_experiment_plans_and_results(case):
+    q = CASES[case][0]
+    with reader("baseline") as conn:
+        assert explain(conn, q)["Plan"]
+        profile = normalize(explain(conn, q, "profile"))
+        assert profile["execution_ms"] is not None and profile["root"]["Shared Hit Blocks"] is not None
+        assert explain(conn, q, "trial")["Execution Time"] >= 0

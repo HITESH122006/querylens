@@ -27,6 +27,6 @@ for session in 1 2 3; do
   scripts/lab -m feasibility.run_experiments "$prefix$session"
 done
 kill "$sampler" 2>/dev/null || true
-wait "$sampler" || true
+wait "$sampler" 2>/dev/null || true
 trap - EXIT
 disk >> "$out"

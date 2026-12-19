@@ -53,3 +53,9 @@ def test_protocol(a, b, wins, expected):
 
 def test_statistics():
     assert stats([1, 2, 3, 4, 9]) == dict(minimum=1, maximum=9, median=3, iqr=2)
+
+
+def test_limit_early_stop_is_not_misestimation():
+    plan = normalize({"Plan": {"Node Type": "Index Only Scan", "Relation Name": "orders",
+                      "Actual Rows": 100, "Plan Rows": 100000, "Actual Loops": 1}})
+    assert not recommend("SELECT id FROM orders ORDER BY id LIMIT 100", plan, {})

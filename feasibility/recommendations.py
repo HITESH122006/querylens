@@ -13,6 +13,9 @@ def recommend(query, plan, indexes):
     column = (eq.left.name.lower() if eq and type(eq.left) is exp.Column
               and type(eq.right) is exp.Literal else None)
     results = []
+    # Under LIMIT a child may stop long before consuming its estimated rows.
+    if tree.args.get("limit"):
+        return results
 
     def add(rule, node, reason, action, condition, caveat, tradeoff=None):
         results.append(dict(rule=rule, node=node["id"], evidence={

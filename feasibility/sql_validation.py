@@ -1,5 +1,5 @@
 """A deliberately small PostgreSQL SELECT subset, backed by server validation."""
-from sqlglot import exp, parse
+from sqlglot import condition, exp, parse
 from sqlglot.errors import SqlglotError
 
 from .database import TABLES
@@ -32,6 +32,7 @@ def validate(query):
         require(len(statements) == 1 and type(statements[0]) is exp.Select)
         root = statements[0]
         nodes = list(root.walk())
+        require(len(list(root.find_all(exp.Select))) <= 2)
         require(len(nodes) <= 300)
         for node in nodes:
             require(type(node) in ALLOWED and node.depth <= 32)
@@ -45,10 +46,17 @@ def validate(query):
                 require(not node.catalog and node.db.lower() in ("", "shop")
                         and type(node.this) is exp.Identifier and node.name.lower() in TABLES)
             elif isinstance(node, exp.Join):
-                require(node.side in ("", "LEFT") and node.kind in ("", "INNER", "OUTER")
+                require((node.side, node.kind) in (("", ""), ("", "INNER"), ("LEFT", ""), ("LEFT", "OUTER"))
                         and not node.method and type(node.args.get("on")) is exp.EQ
                         and all(type(x) is exp.Column for x in
                                 (node.args["on"].left, node.args["on"].right)))
+                if node.side == "LEFT":
+                    on = node.args["on"]
+                    require(len(node.parent.args["joins"]) == 1
+                            and {on.left.table.lower(), on.right.table.lower()} ==
+                            {node.this.alias_or_name.lower(),
+                             node.parent.args["from_"].this.alias_or_name.lower()}
+                            and "id" in (on.left.name.lower(), on.right.name.lower()))
             elif isinstance(node, exp.Extract):
                 require(node.this.name.upper() == "YEAR" and type(node.expression) is exp.Column)
             elif isinstance(node, exp.Var):
@@ -90,7 +98,6 @@ def year_range(query, column_oid):
             or not 1000 <= int(right.this) <= 9998):
         return None
     year = int(right.this)
-    from sqlglot import condition
     where.set("this", condition(
         f"created_on >= '{year}-01-01' AND created_on < '{year+1}-01-01'",
         dialect="postgres"))

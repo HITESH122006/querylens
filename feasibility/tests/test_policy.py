@@ -98,3 +98,9 @@ def test_rewrite_scope():
     for q in [GOOD[23].replace("2023", "9999"), GOOD[23].replace("=", ">"),
               GOOD[23].replace("created_on", "amount"), GOOD[23]+" OR id=2"]:
         assert year_range(q, 1082) is None
+
+
+def test_left_join_needs_key_and_both_relations():
+    for predicate in ("c.id=c.id", "o.customer_id=c.active"):
+        with pytest.raises(Unsupported):
+            validate("SELECT c.id FROM customers c LEFT JOIN orders o ON "+predicate)

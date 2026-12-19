@@ -1,0 +1,15 @@
+name: Phase 0 verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: scripts/check.sh
+      - if: always()
+        run: docker compose down --volumes

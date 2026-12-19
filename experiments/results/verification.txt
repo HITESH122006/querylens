@@ -1,0 +1,195 @@
+feasibility/tests/test_analysis.py::test_unknown_recursive PASSED        [  0%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Aggregate] PASSED [  1%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Bitmap Heap Scan] PASSED [  2%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Bitmap Index Scan] PASSED [  3%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[GroupAggregate] PASSED [  4%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Hash Join] PASSED [  5%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[HashAggregate] PASSED [  6%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Incremental Sort] PASSED [  7%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Index Only Scan] PASSED [  8%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Index Scan] PASSED [  9%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Merge Join] PASSED [ 10%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Nested Loop] PASSED [ 11%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Seq Scan] PASSED [ 12%]
+feasibility/tests/test_analysis.py::test_recognizes_fixture[Sort] PASSED [ 12%]
+feasibility/tests/test_analysis.py::test_rules[10-10-9990-keys0-rules0] PASSED [ 13%]
+feasibility/tests/test_analysis.py::test_rules[10-10-9990-keys1-rules1] PASSED [ 14%]
+feasibility/tests/test_analysis.py::test_rules[9000-9000-1000-keys2-rules2] PASSED [ 15%]
+feasibility/tests/test_analysis.py::test_rules[2000-30-8000-keys3-rules3] PASSED [ 16%]
+feasibility/tests/test_analysis.py::test_rules[9-9-100-keys4-rules4] PASSED [ 17%]
+feasibility/tests/test_analysis.py::test_rules[None-10-None-keys5-rules5] PASSED [ 18%]
+feasibility/tests/test_analysis.py::test_protocol[20-18-16-improvement] PASSED [ 19%]
+feasibility/tests/test_analysis.py::test_protocol[20-22-16-regression] PASSED [ 20%]
+feasibility/tests/test_analysis.py::test_protocol[20-18-15-inconclusive] PASSED [ 21%]
+feasibility/tests/test_analysis.py::test_protocol[10-9-20-inconclusive] PASSED [ 22%]
+feasibility/tests/test_analysis.py::test_protocol[100-91-20-inconclusive] PASSED [ 23%]
+feasibility/tests/test_analysis.py::test_protocol[5-5-20-inconclusive] PASSED [ 24%]
+feasibility/tests/test_analysis.py::test_statistics PASSED               [ 25%]
+feasibility/tests/test_analysis.py::test_limit_early_stop_is_not_misestimation PASSED [ 25%]
+feasibility/tests/test_policy.py::test_supported[SELECT * FROM customers] PASSED [ 26%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM shop.orders] PASSED [ 27%]
+feasibility/tests/test_policy.py::test_supported[SELECT city AS place FROM customers WHERE active = TRUE] PASSED [ 28%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM customers WHERE city IS NULL] PASSED [ 29%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM customers WHERE city IS NOT NULL] PASSED [ 30%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM orders WHERE amount BETWEEN 10 AND 20] PASSED [ 31%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM orders WHERE status IN ('paid', 'pending')] PASSED [ 32%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM orders WHERE refunded = FALSE AND amount > 50] PASSED [ 33%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM products WHERE price >= 15 OR price <= 5] PASSED [ 34%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM categories WHERE name <> 'Misc'] PASSED [ 35%]
+feasibility/tests/test_policy.py::test_supported[SELECT count(*) FROM orders] PASSED [ 36%]
+feasibility/tests/test_policy.py::test_supported[SELECT min(created_on) FROM orders] PASSED [ 37%]
+feasibility/tests/test_policy.py::test_supported[SELECT max(price) FROM products] PASSED [ 37%]
+feasibility/tests/test_policy.py::test_supported[SELECT avg(amount) FROM orders] PASSED [ 38%]
+feasibility/tests/test_policy.py::test_supported[SELECT sum(quantity) FROM order_items] PASSED [ 39%]
+feasibility/tests/test_policy.py::test_supported[SELECT status, count(*) FROM orders GROUP BY status HAVING count(*) > 2] PASSED [ 40%]
+feasibility/tests/test_policy.py::test_supported[SELECT customer_id, sum(amount) FROM orders GROUP BY customer_id] PASSED [ 41%]
+feasibility/tests/test_policy.py::test_supported[SELECT o.id, c.city FROM orders o JOIN customers c ON c.id=o.customer_id] PASSED [ 42%]
+feasibility/tests/test_policy.py::test_supported[SELECT c.id, o.id FROM customers c LEFT JOIN orders o ON o.customer_id=c.id] PASSED [ 43%]
+feasibility/tests/test_policy.py::test_supported[SELECT i.id FROM order_items i INNER JOIN products p ON p.id=i.product_id] PASSED [ 44%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE active)] PASSED [ 45%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM products ORDER BY price, id LIMIT 12] PASSED [ 46%]
+feasibility/tests/test_policy.py::test_supported[SELECT name FROM categories ORDER BY id DESC] PASSED [ 47%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM orders WHERE EXTRACT(YEAR FROM created_on)=2023] PASSED [ 48%]
+feasibility/tests/test_policy.py::test_supported[SELECT created_on FROM orders WHERE created_on >= '2020-01-01'] PASSED [ 49%]
+feasibility/tests/test_policy.py::test_supported[SELECT id, refunded FROM orders WHERE NOT refunded] PASSED [ 50%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM customers WHERE (active OR city IS NULL) AND id < 10] PASSED [ 50%]
+feasibility/tests/test_policy.py::test_supported[SELECT order_id FROM order_items WHERE quantity = 3] PASSED [ 51%]
+feasibility/tests/test_policy.py::test_supported[SELECT name FROM products WHERE category_id = 1] PASSED [ 52%]
+feasibility/tests/test_policy.py::test_supported[SELECT id FROM customers ORDER BY id LIMIT 1] PASSED [ 53%]
+feasibility/tests/test_policy.py::test_supported[SELECT id, email FROM customers WHERE id IN (1,2,3)] PASSED [ 54%]
+feasibility/tests/test_policy.py::test_supported[SELECT count(city) FROM customers] PASSED [ 55%]
+feasibility/tests/test_policy.py::test_reject[] PASSED                   [ 56%]
+feasibility/tests/test_policy.py::test_reject[SELECT 1] PASSED           [ 57%]
+feasibility/tests/test_policy.py::test_reject[DELETE FROM orders] PASSED [ 58%]
+feasibility/tests/test_policy.py::test_reject[UPDATE customers SET active=TRUE] PASSED [ 59%]
+feasibility/tests/test_policy.py::test_reject[DROP TABLE orders] PASSED  [ 60%]
+feasibility/tests/test_policy.py::test_reject[INSERT INTO orders VALUES (1)] PASSED [ 61%]
+feasibility/tests/test_policy.py::test_reject[BEGIN] PASSED              [ 62%]
+feasibility/tests/test_policy.py::test_reject[ROLLBACK] PASSED           [ 62%]
+feasibility/tests/test_policy.py::test_reject[COMMIT] PASSED             [ 63%]
+feasibility/tests/test_policy.py::test_reject[SET ROLE postgres] PASSED  [ 64%]
+feasibility/tests/test_policy.py::test_reject[COPY customers TO STDOUT] PASSED [ 65%]
+feasibility/tests/test_policy.py::test_reject[VACUUM orders] PASSED      [ 66%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders; SELECT * FROM customers] PASSED [ 67%]
+feasibility/tests/test_policy.py::test_reject[SELECT * INTO x FROM orders] PASSED [ 68%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders FOR UPDATE] PASSED [ 69%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM customers FOR SHARE] PASSED [ 70%]
+feasibility/tests/test_policy.py::test_reject[WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x] PASSED [ 71%]
+feasibility/tests/test_policy.py::test_reject[WITH RECURSIVE x AS (SELECT * FROM orders) SELECT * FROM x] PASSED [ 72%]
+feasibility/tests/test_policy.py::test_reject[SELECT pg_sleep(1) FROM orders] PASSED [ 73%]
+feasibility/tests/test_policy.py::test_reject[SELECT random() FROM orders] PASSED [ 74%]
+feasibility/tests/test_policy.py::test_reject[SELECT current_user FROM customers] PASSED [ 75%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM pg_catalog.pg_class] PASSED [ 75%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM public.orders] PASSED [ 76%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM other.shop.orders] PASSED [ 77%]
+feasibility/tests/test_policy.py::test_reject[SELECT id FROM orders UNION SELECT id FROM products] PASSED [ 78%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM generate_series(1,4)] PASSED [ 79%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders LIMIT 1] PASSED [ 80%]
+feasibility/tests/test_policy.py::test_reject[SELECT id FROM orders ORDER BY status LIMIT 2] PASSED [ 81%]
+feasibility/tests/test_policy.py::test_reject[SELECT id FROM orders ORDER BY id LIMIT 10001] PASSED [ 82%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders CROSS JOIN customers] PASSED [ 83%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders o FULL JOIN customers c ON c.id=o.customer_id] PASSED [ 84%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders o LEFT JOIN customers c ON TRUE] PASSED [ 85%]
+feasibility/tests/test_policy.py::test_reject[SELECT row_number() OVER () FROM orders] PASSED [ 86%]
+feasibility/tests/test_policy.py::test_reject[SELECT pg_catalog.count(*) FROM orders] PASSED [ 87%]
+feasibility/tests/test_policy.py::test_reject[SELECT amount::float FROM orders] PASSED [ 87%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders -- comment] PASSED [ 88%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders WHERE] PASSED [ 89%]
+feasibility/tests/test_policy.py::test_reject[SELECT id FROM orders ORDER BY random()] PASSED [ 90%]
+feasibility/tests/test_policy.py::test_reject[SELECT status AS id FROM orders ORDER BY id LIMIT 1] PASSED [ 91%]
+feasibility/tests/test_policy.py::test_reject[query39] PASSED            [ 92%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders, products] PASSED [ 93%]
+feasibility/tests/test_policy.py::test_reject[SELECT * FROM orders OFFSET 1] PASSED [ 94%]
+feasibility/tests/test_policy.py::test_date_only[1114] PASSED            [ 95%]
+feasibility/tests/test_policy.py::test_date_only[1184] PASSED            [ 96%]
+feasibility/tests/test_policy.py::test_date_only[25] PASSED              [ 97%]
+feasibility/tests/test_policy.py::test_date_only[None] PASSED            [ 98%]
+feasibility/tests/test_policy.py::test_rewrite_scope PASSED              [ 99%]
+feasibility/tests/test_policy.py::test_left_join_needs_key_and_both_relations PASSED [100%]
+====================== 108 passed, 83 deselected in 0.18s ======================
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT city FROM customers-equivalent_on_dataset] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT status FROM orders WHERE id IN (2,3,4)-SELECT status FROM orders WHERE id IN (2,3)-different] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT city FROM customers WHERE city IS NOT NULL-different] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers WHERE id=9-SELECT city FROM customers WHERE id=1-different] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT id FROM orders ORDER BY id LIMIT 3-SELECT id FROM orders ORDER BY id DESC LIMIT 3-different] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT id FROM customers-SELECT city FROM customers-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT city, city FROM customers-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT city FROM customers ORDER BY id-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT city FROM customers ORDER BY city-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT city FROM customers-SELECT random() FROM customers-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT 1e999 FROM categories-SELECT 1e999 FROM categories-equivalent_on_dataset] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT 1.0::float FROM categories-SELECT city FROM customers-unsupported] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT id, active, joined_on, city FROM customers-SELECT id, active, joined_on, city FROM customers-equivalent_on_dataset] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT amount FROM orders WHERE id < 100-SELECT amount FROM orders WHERE id < 100-equivalent_on_dataset] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT id FROM order_items-SELECT id FROM order_items-inconclusive] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT count(*) FROM orders-SELECT count(id) FROM orders-equivalent_on_dataset] PASSED
+feasibility/tests/test_database.py::test_equivalence[SELECT orders FROM orders-SELECT city FROM customers-unsupported] PASSED
+feasibility/tests/test_database.py::test_limits PASSED
+feasibility/tests/test_database.py::test_same_snapshot PASSED
+feasibility/tests/test_database.py::test_boundary_dates PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[UPDATE shop.orders SET status='paid' WHERE FALSE] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[DELETE FROM shop.customers WHERE FALSE] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[CREATE TABLE shop.x (id int)] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[CREATE TEMP TABLE x (id int)] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[CREATE SCHEMA scratch] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT * FROM pg_catalog.pg_class] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT * FROM information_schema.tables] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT pg_sleep(0)] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT set_config('work_mem','8MB',false)] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT random()] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SELECT pg_read_file('PG_VERSION')] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SET ROLE postgres] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[SET temp_file_limit='128MB'] PASSED
+feasibility/tests/test_database.py::test_permissions_even_in_writable_transaction[CREATE INDEX unwanted ON shop.orders(amount)] PASSED
+feasibility/tests/test_database.py::test_limits_and_read_only PASSED
+feasibility/tests/test_database.py::test_unregistered_targets PASSED
+feasibility/tests/test_database.py::test_interrupt[False] cancel=False, elapsed=5.006s, SQLSTATE=57014
+PASSED
+feasibility/tests/test_database.py::test_interrupt[True] cancel=True, elapsed=0.211s, SQLSTATE=57014
+PASSED
+feasibility/tests/test_database.py::test_lock_timeout PASSED
+feasibility/tests/test_database.py::test_temp_file_limit PASSED
+feasibility/tests/test_database.py::test_isolation_and_real_plans PASSED
+feasibility/tests/test_database.py::test_cannot_relax_collection_bounds PASSED
+feasibility/tests/test_database.py::test_exclusive_session PASSED
+feasibility/tests/test_database.py::test_role_has_no_other_database_access PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[A] PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[B] PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[C] PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[D] PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[E] PASSED
+feasibility/tests/test_database.py::test_experiment_plans_and_results[F] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT * FROM customers] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM shop.orders] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT city AS place FROM customers WHERE active = TRUE] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM customers WHERE city IS NULL] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM customers WHERE city IS NOT NULL] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM orders WHERE amount BETWEEN 10 AND 20] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM orders WHERE status IN ('paid', 'pending')] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM orders WHERE refunded = FALSE AND amount > 50] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM products WHERE price >= 15 OR price <= 5] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM categories WHERE name <> 'Misc'] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT count(*) FROM orders] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT min(created_on) FROM orders] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT max(price) FROM products] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT avg(amount) FROM orders] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT sum(quantity) FROM order_items] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT status, count(*) FROM orders GROUP BY status HAVING count(*) > 2] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT customer_id, sum(amount) FROM orders GROUP BY customer_id] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT o.id, c.city FROM orders o JOIN customers c ON c.id=o.customer_id] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT c.id, o.id FROM customers c LEFT JOIN orders o ON o.customer_id=c.id] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT i.id FROM order_items i INNER JOIN products p ON p.id=i.product_id] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE active)] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM products ORDER BY price, id LIMIT 12] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT name FROM categories ORDER BY id DESC] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM orders WHERE EXTRACT(YEAR FROM created_on)=2023] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT created_on FROM orders WHERE created_on >= '2020-01-01'] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id, refunded FROM orders WHERE NOT refunded] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM customers WHERE (active OR city IS NULL) AND id < 10] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT order_id FROM order_items WHERE quantity = 3] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT name FROM products WHERE category_id = 1] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id FROM customers ORDER BY id LIMIT 1] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT id, email FROM customers WHERE id IN (1,2,3)] PASSED
+feasibility/tests/test_policy.py::test_server_accepts[SELECT count(city) FROM customers] PASSED
+feasibility/tests/test_policy.py::test_server_authority PASSED
+====================== 83 passed, 108 deselected in 7.62s ======================

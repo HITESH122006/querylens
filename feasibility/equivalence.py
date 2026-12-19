@@ -1,5 +1,6 @@
 """Compare complete, bounded typed rows, never a prefix or digest."""
 from collections import Counter
+from time import monotonic
 
 import psycopg
 
@@ -15,6 +16,9 @@ class Exhausted(Exception):
 
 
 def collect(conn, query, row_limit=ROWS, byte_limit=BYTES):
+    if not (0 <= row_limit <= ROWS and 0 <= byte_limit <= BYTES):
+        raise ValueError("collection bounds may only be tightened")
+    deadline = monotonic() + 15
     ordered = bool(validate(query).args.get("order"))
     rows, size = [], 0
     with conn.cursor(name="bounded") as cursor:
@@ -23,6 +27,8 @@ def collect(conn, query, row_limit=ROWS, byte_limit=BYTES):
         if not set(schema) <= TYPES:
             raise Unsupported("result type")
         while batch := cursor.fetchmany(min(128, row_limit + 1 - len(rows))):
+            if monotonic() > deadline:
+                raise Exhausted
             for i, row in enumerate(batch):
                 # Text protocol DataRow payload: field count, lengths (including NULL), values.
                 size += 2 + 4 * len(row) + sum(
