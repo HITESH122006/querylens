@@ -1,0 +1,76 @@
+[
+  {
+    "seed": 20261219,
+    "schema_version": 1,
+    "tables": {
+      "categories": {
+        "rows": 25,
+        "sha256": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939"
+      },
+      "products": {
+        "rows": 500,
+        "sha256": "d96bfa4007cbe82c3a53f9ad032170dce233e81f3a54fd3387aa87de13676119"
+      },
+      "customers": {
+        "rows": 1000,
+        "sha256": "4346cfd339b2b0d093a889f01b9f26ee5cc91f3623b3cbbcb2116d99fc91825e"
+      },
+      "orders": {
+        "rows": 10000,
+        "sha256": "01a3084c3a125ef10137397733479049229c475ab952e4f1cbd6ca934bc234ad"
+      },
+      "order_items": {
+        "rows": 30000,
+        "sha256": "f7c68f8458fa07ed88e2efedddc40c05726d7dad53dd8b3b582c32ea7df14a75"
+      }
+    },
+    "schema_sha256": "1c81b2ad9fd705ad5136470b5d0c31cec9b5e8a1eeba1061abd293528d4e4444",
+    "indexes": [
+      "CREATE UNIQUE INDEX categories_name_key ON shop.categories USING btree (name)",
+      "CREATE UNIQUE INDEX categories_pkey ON shop.categories USING btree (id)",
+      "CREATE UNIQUE INDEX customers_email_key ON shop.customers USING btree (email)",
+      "CREATE UNIQUE INDEX customers_pkey ON shop.customers USING btree (id)",
+      "CREATE UNIQUE INDEX order_items_pkey ON shop.order_items USING btree (id)",
+      "CREATE INDEX orders_date ON shop.orders USING btree (created_on)",
+      "CREATE UNIQUE INDEX orders_pkey ON shop.orders USING btree (id)",
+      "CREATE UNIQUE INDEX products_pkey ON shop.products USING btree (id)"
+    ]
+  },
+  {
+    "seed": 20261219,
+    "schema_version": 1,
+    "tables": {
+      "categories": {
+        "rows": 25,
+        "sha256": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939"
+      },
+      "products": {
+        "rows": 500,
+        "sha256": "d96bfa4007cbe82c3a53f9ad032170dce233e81f3a54fd3387aa87de13676119"
+      },
+      "customers": {
+        "rows": 1000,
+        "sha256": "4346cfd339b2b0d093a889f01b9f26ee5cc91f3623b3cbbcb2116d99fc91825e"
+      },
+      "orders": {
+        "rows": 10000,
+        "sha256": "01a3084c3a125ef10137397733479049229c475ab952e4f1cbd6ca934bc234ad"
+      },
+      "order_items": {
+        "rows": 30000,
+        "sha256": "f7c68f8458fa07ed88e2efedddc40c05726d7dad53dd8b3b582c32ea7df14a75"
+      }
+    },
+    "schema_sha256": "1c81b2ad9fd705ad5136470b5d0c31cec9b5e8a1eeba1061abd293528d4e4444",
+    "indexes": [
+      "CREATE UNIQUE INDEX categories_name_key ON shop.categories USING btree (name)",
+      "CREATE UNIQUE INDEX categories_pkey ON shop.categories USING btree (id)",
+      "CREATE UNIQUE INDEX customers_email_key ON shop.customers USING btree (email)",
+      "CREATE UNIQUE INDEX customers_pkey ON shop.customers USING btree (id)",
+      "CREATE UNIQUE INDEX order_items_pkey ON shop.order_items USING btree (id)",
+      "CREATE INDEX orders_date ON shop.orders USING btree (created_on)",
+      "CREATE UNIQUE INDEX orders_pkey ON shop.orders USING btree (id)",
+      "CREATE UNIQUE INDEX products_pkey ON shop.products USING btree (id)"
+    ]
+  }
+]

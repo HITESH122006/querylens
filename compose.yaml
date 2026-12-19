@@ -1,0 +1,57 @@
+name: querylens-phase0
+x-python: &python
+  image: querylens-phase0-tools:local
+  build: .
+  network_mode: none
+  read_only: true
+  tmpfs: [/tmp:size=64m]
+  cpus: 1
+  mem_limit: 768m
+  pids_limit: 64
+  profiles: [tools]
+  depends_on:
+    db:
+      condition: service_healthy
+  volumes:
+    - sockets:/var/run/postgresql:ro
+    - ./feasibility:/lab/feasibility:ro
+    - ./pyproject.toml:/lab/pyproject.toml:ro
+    - ./experiments/definitions:/lab/experiments/definitions:ro
+    - ./experiments/results:/lab/experiments/results
+services:
+  db:
+    image: postgres:17-bookworm@sha256:73ff6ad13849baed31c40cddafedc540c259970a7217455e7ef0564b5e833708
+    network_mode: none
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 100
+    shm_size: 256m
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --locale=C --encoding=UTF8
+    command: [postgres, -c, "listen_addresses=", -c, shared_buffers=256MB,
+              -c, max_connections=20, -c, maintenance_work_mem=64MB,
+              -c, temp_file_limit=64MB, -c, jit=off]
+    secrets: [admin]
+    volumes:
+      - data:/var/lib/postgresql/data
+      - sockets:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres && test -f /var/lib/postgresql/data/postmaster.pid && test \"$$(head -1 /var/lib/postgresql/data/postmaster.pid)\" = 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tools:
+    <<: *python
+    secrets: [admin, reader]
+  reader:
+    <<: *python
+    secrets: [reader]
+secrets:
+  admin:
+    file: .lab/admin
+  reader:
+    file: .lab/reader
+volumes:
+  data:
+  sockets:

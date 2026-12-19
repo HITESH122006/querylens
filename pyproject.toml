@@ -1,0 +1,10 @@
+[project]
+name = "querylens-feasibility"
+version = "0.0.1"
+requires-python = "==3.12.*"
+dependencies = ["psycopg[binary]==3.3.10", "sqlglot==30.41.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["feasibility/tests"]
+markers = ["integration: requires the isolated, initialized Compose lab"]
+addopts = "-p no:cacheprovider --strict-markers"
