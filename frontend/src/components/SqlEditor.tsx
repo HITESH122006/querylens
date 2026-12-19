@@ -6,19 +6,19 @@ import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 loader.config({ monaco: monaco as typeof import("monaco-editor") });
 monaco.editor.defineTheme("querylens", {
-  base: "vs",
+  base: "vs-dark",
   inherit: true,
   rules: [
-    { token: "keyword", foreground: "7341C3", fontStyle: "bold" },
-    { token: "number", foreground: "B44B13" },
-    { token: "string", foreground: "008264" },
-    { token: "identifier", foreground: "204778" },
+    { token: "keyword", foreground: "BF9CFF", fontStyle: "" },
+    { token: "number", foreground: "FFBC79" },
+    { token: "string", foreground: "88E3BC" },
+    { token: "identifier", foreground: "B6DAFF" },
   ],
   colors: {
-    "editor.background": "#ffffff",
-    "editor.foreground": "#202942",
-    "editorLineNumber.foreground": "#98a4b4",
-    "editor.lineHighlightBackground": "#f7f9fc",
+    "editor.background": "#11141D",
+    "editor.foreground": "#E1E6F1",
+    "editorLineNumber.foreground": "#79859E",
+    "editor.lineHighlightBackground": "#161A26",
   },
 });
 export default function SqlEditor({
@@ -32,7 +32,7 @@ export default function SqlEditor({
 }) {
   return (
     <Editor
-      height={expanded ? "45vh" : 148}
+      height={expanded ? "45vh" : 144}
       language="pgsql"
       theme="querylens"
       value={value}
@@ -50,6 +50,7 @@ export default function SqlEditor({
         wordWrap: "on",
         automaticLayout: true,
         renderLineHighlight: "none",
+        tabFocusMode: true,
         tabSize: 2,
         overviewRulerLanes: 0,
         hideCursorInOverviewRuler: true,

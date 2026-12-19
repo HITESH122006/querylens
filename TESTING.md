@@ -103,3 +103,48 @@ On 19 December 2026 all 259 tests passed locally. The breakdown was 191 Phase 0,
 - The worker suite checks unregistered identifiers, changed catalog metadata and data digests, ordering, a deliberately failed trial, rollback after an inconclusive comparison, non-equivalence, genuine PostgreSQL interruption and post-DDL failure recovery. Fixtures only shorten the test deadline. They do not change the default protocol. A separate operational check created a candidate-only status index under the advisory lock, ran `docker compose restart -t 2 worker`, waited for socket readiness and compared the restored clone and baseline with the original standard manifest.
 - Docker inspection showed no TCP listener on PostgreSQL, network mode none on worker and DB, read-only API mounts with only the reader secret and loopback publication. Source, baseline and candidate matched the saved manifest including ordered data digests and index definitions. Fresh baseline and restored candidate catalogs were equal.
 - In the built preview, Selective scan → Run actual → Recommendations → Review in Optimization Lab → Start experiment showed preparing, cancellation controls, 40 measured trials, equivalent results and verified cleanup. Expanding trials showed root block counters. Switching plans showed bitmap heap and index scans on the candidate.
+
+## Phase 3 production browser verification
+
+19 December 2026, standard dataset, local production API. The Phase 2 [PR](https://github.com/HITESH122006/querylens/actions/runs/50481663178) and [merge](https://github.com/HITESH122006/querylens/actions/runs/50483641777) workflows have since passed. The following checks reuse the initialized lab. Stop other QueryLens activity first. The worker and API restart loses volatile jobs and issued candidate IDs.
+
+```sh
+docker compose stop api worker
+scripts/lab -m pytest -q -s
+scripts/lab -m feasibility.audit native
+scripts/lab -m feasibility.audit verified
+scripts/lab -m feasibility.audit_phase2
+QUERYLENS_ENV=production scripts/api
+scripts/check-api
+npm --prefix frontend ci
+npm --prefix frontend run lint
+npm --prefix frontend test
+(cd frontend && node_modules/.bin/tsc --noEmit)
+npm --prefix frontend run build
+npm --prefix frontend run test:live
+npm --prefix frontend run preview
+```
+
+Use a second terminal with Google Chrome installed. Run from the repository root.
+
+```sh
+npm --prefix frontend run test:browser
+```
+
+The dependency changes were installed with npm install during development. Use npm ci above for reproduction from the committed lockfile. All 273 automated cases passed locally. Counts exclude the three evidence audits and the separate browser script.
+
+| Suite | Passed |
+|---|---:|
+| Feasibility | 191 |
+| API | 39 |
+| Worker | 16 |
+| Frontend components and state | 25 |
+| Live TypeScript client | 2 |
+
+Ruff lint and format, mypy, ESLint, TypeScript and Vite passed. Starlette emitted its existing TestClient deprecation warning. Vite warned about the lazy Monaco bundle, roughly 2.8 MB before gzip. The [14 new cases](frontend/tests/phase3.test.tsx) include late responses after rapid edits, unmount, keyboard cancellation, paused admission, folded paths, condition and counter fidelity, operation categories, FK handles, independent profile views, incomplete measurements, rejection, inconclusive outcomes, expired jobs and retry after a lost poll or wrong ID. Tests use recorded Phase 2 fixtures for timing-sensitive cases. No archived files were rewritten or Phase 0 batches repeated.
+
+The [browser script](frontend/tests/browser.mjs) opens the built preview in headless Chrome at 1440 × 940, 820 × 844 and 390 × 844 CSS pixels. It prints a temporary screenshot directory. At each size it checks direct routes, reloads, the default plan against the estimate response, node selection, zoom, fit, reset, table mode, folding, JSON and SQL copy feedback, Overview totals and example links, catalog search, ER navigation and FK links, Monaco editing, invalid columns, validation, keyboard estimate, actual execution and candidate review. It submits a real SCAN01 run at each width, waits for 40 trials, equivalent results and verified cleanup, switches chart metrics, checks 40 trial rows and inspects both plan variants. The test assumes the initialized standard shop and its observed bitmap candidate access path. It has no speedup assertion.
+
+The phone pass also exercises analysis cancellation, navigation away from a live broad-filter experiment, return and explicit cancellation, then browser-side request blocking for unavailable API and recovery via Retry. The server stays running during the network simulation. All 23 final screenshot checkpoints recorded zero document overflow. Wide numerical tables scroll locally. Screenshots revealed an overlapping fold control and a clipped foreign-key action during development. The control moved to the summary and phone schema rows now wrap. This covers Chrome viewports only. Physical touch devices, other engines and screen readers were not tested.
+
+If progress stops after a network failure, retry status in the Lab. A worker restart or expired ID requires fresh analysis. A refresh loses the tracked ID and can leave the worker busy until cleanup. Wait for the reader to recover before initiating another experiment. Return to the development origin policy with `scripts/api` when idle.

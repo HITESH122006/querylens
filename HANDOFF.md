@@ -1,6 +1,34 @@
 # QueryLens handoff
 
-## Phase 2 acceptance · 19 December 2026
+## Phase 3 acceptance · 19 December 2026
+
+**GO for Phase 4 planning after Phase 3 review and hosted CI.** All 17 local criteria passed on `feature/phase-3-frontend`. The base is develop f63961c, containing 739e7ce from PR #3. Hosted [PR](https://github.com/HITESH122006/querylens/actions/runs/50481663178) and [merge](https://github.com/HITESH122006/querylens/actions/runs/50483641777) checks passed for Phase 2. Phase 3 has no hosted result yet.
+
+| Gate | Result | Local evidence |
+|---|---|---|
+| P3-01 | PASS | All 259 earlier tests and all three saved-evidence audits passed. |
+| P3-02 | PASS | Shared dark navigation, typography, status indicators, keyboard focus and responsive controls. |
+| P3-03 | PASS | Overview checks API and reader, five tables and 415,025 exact rows on standard. |
+| P3-04 | PASS | Monaco editing, examples, validation, estimate, actual, cancellation, copy and review. |
+| P3-05 | PASS | Normalized tree edges, branch folding, refit and table paths tested. |
+| P3-06 | PASS | Separate costs, per-loop values, conditions, filtered rows, inclusive blocks and unknown values. |
+| P3-07 | PASS | Catalog-backed search, column types, keys, nulls, ordered indexes and row counts. |
+| P3-08 | PASS | Five tables, four FK edges, column handles and accessible links. |
+| P3-09 | PASS | Approved proposals, live progress, cancellation, verification and cleanup. |
+| P3-10 | PASS | Recharts uses summary and sample data. Raw trial rows and incomplete measurements tested. |
+| P3-11 | PASS | Independent desktop panes and selectable stacked views, operator and root comparisons. |
+| P3-12 | PASS | Recorded faster mismatch and inconclusive broad-filter fixtures verified. |
+| P3-13 | PASS | Late responses, interrupted requests, expired IDs, retry and active navigation tested. |
+| P3-14 | PASS | Production Chrome checks at 1440, 820 and 390 pixels with no page overflow. |
+| P3-15 | PASS | Local Vite build, four active routes, refresh and example deep links. |
+| P3-16 | PASS | 273 automated tests, ESLint, TypeScript, Ruff, format, mypy and browser script. |
+| P3-17 | PASS | Startup, requirements, architecture, roadmap, log, decisions, tests and handoff updated. |
+
+Open [the production workbench](http://127.0.0.1:4173/workbench) after [startup](README.md). Try Selective scan → Run actual → Recommendations → Review in Optimization Lab → Start experiment. Check equivalence before timing. The [verification guide](TESTING.md#phase-3-production-browser-verification) includes commands and limitations. The [recorded evidence](BENCHMARKS.md) is unchanged.
+
+The browser keeps one tracked job in memory. Leaving the route preserves polling. Reloading loses that context without cancelling the job. The catalog is a startup snapshot, and local timings depend on cache and host load. Chrome viewport coverage does not establish physical device or cross-browser behavior. Keep the API on loopback. Persistent history and reports remain deferred.
+
+## Historical Phase 2 acceptance · 19 December 2026
 
 **GO for Phase 3 after review and hosted Phase 2 CI.** All 18 local gates passed on `feature/phase-2-optimization-engine`, based on develop 07f628f. Phase 1 PR and merge CI were verified. No Phase 2 push, hosted result, merge or Phase 3 implementation is claimed.
 

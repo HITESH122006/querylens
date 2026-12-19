@@ -10,7 +10,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  CodeXml,
+  Terminal,
   Copy,
   Database,
   FileCode2,
@@ -81,17 +81,23 @@ WHERE EXTRACT(YEAR FROM created_on) = 2023`,
 ];
 type Action = Mode | "validate";
 export function Workbench({
+  initial = examples[0][1],
+  blocked = false,
   datasets,
   id,
   select,
   review,
 }: {
+  initial?: string;
+  blocked?: boolean;
   datasets: Dataset[];
   id: string;
   review?: (sql: string, rule?: string) => void;
   select: (id: string) => void;
 }) {
-  const [sql, setSql] = useState(examples[0][1]);
+  const [sql, setSql] = useState(initial);
+  const [cancelled, markCancelled] = useState(false);
+  const [auto] = useState(!blocked);
   const [expanded, expand] = useState(false);
   const [copied, copy] = useState(false);
   const [busy, setBusy] = useState<Action>();
@@ -104,6 +110,7 @@ export function Workbench({
       req.current?.abort();
       const controller = new AbortController();
       req.current = controller;
+      markCancelled(false);
       setBusy(mode);
       setError("");
       setValidation(undefined);
@@ -114,8 +121,10 @@ export function Workbench({
             ? await api.validate(id, text, controller.signal)
             : await api.analyze(id, text, mode, controller.signal);
         if (controller.signal.aborted) return;
-        if ("status" in data) setValidation(data);
-        else setResult(data);
+        if ("status" in data) {
+          setValidation(data);
+          if (data.status !== "supported") setResult(undefined);
+        } else setResult(data);
       } catch (e) {
         if (!controller.signal.aborted) setError((e as Error).message);
       } finally {
@@ -125,22 +134,23 @@ export function Workbench({
     [id],
   );
   useEffect(() => {
-    void run("estimated", examples[0][1]);
+    if (auto) void run("estimated", initial);
     return () => req.current?.abort();
-  }, [run]);
+  }, [run, initial, auto]);
   function cancel() {
     req.current?.abort();
     setBusy(undefined);
   }
   function edit(text: string) {
     cancel();
+    markCancelled(false);
     setSql(text);
     setResult(undefined);
     setValidation(undefined);
     setError("");
     copy(false);
   }
-  const disabled = !!busy || !sql.trim();
+  const disabled = blocked || !!busy || !sql.trim();
   const invalid = validation && validation.status !== "supported";
   return (
     <>
@@ -163,10 +173,23 @@ export function Workbench({
           <ChevronDown size={14} />
         </label>
       </header>
-      <section className="panel">
+      <section
+        className="panel editor"
+        onKeyDownCapture={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!disabled) void run(e.shiftKey ? "estimated" : "actual", sql);
+          }
+          if (e.key === "Escape" && busy) {
+            cancel();
+            markCancelled(true);
+          }
+        }}
+      >
         <div className="editor-head">
           <h2>
-            <CodeXml size={19} /> SQL editor
+            <Terminal size={18} /> SQL editor
           </h2>
           <label className="example">
             <FileCode2 size={15} />
@@ -188,7 +211,7 @@ export function Workbench({
           </label>
           <button
             className="icon"
-            aria-label="Copy SQL"
+            aria-label={copied ? "SQL copied" : "Copy SQL"}
             title="Copy SQL"
             onClick={async () => {
               try {
@@ -247,12 +270,22 @@ export function Workbench({
                     ? "Analysis complete"
                     : "Plan estimated"}
               </>
+            ) : blocked ? (
+              "Analysis paused"
             ) : (
-              "Ready to validate"
+              <>
+                {cancelled && <span>Cancelled · </span>}
+                <span>Ready to validate</span>
+              </>
             )}
           </div>
           {busy && (
-            <button onClick={cancel}>
+            <button
+              onClick={() => {
+                cancel();
+                markCancelled(true);
+              }}
+            >
               <Square size={13} />
               Cancel
             </button>
@@ -261,17 +294,26 @@ export function Workbench({
             <ShieldCheck />
             Validate
           </button>
-          <button disabled={disabled} onClick={() => run("estimated", sql)}>
+          <button
+            disabled={disabled}
+            title="Estimate (Ctrl or ⌘ + Shift + Enter)"
+            onClick={() => run("estimated", sql)}
+          >
             <Workflow />
             Estimate
           </button>
           <button
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            title="Run actual (Ctrl or ⌘ + Enter)"
             className="primary"
             disabled={disabled}
             onClick={() => run("actual", sql)}
           >
             <Play size={14} fill="currentColor" />
             Run actual
+            <kbd aria-hidden="true">
+              {/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} ↵
+            </kbd>
           </button>
         </div>
         {error && <Problem message={error} />}
@@ -290,10 +332,8 @@ export function Workbench({
       {result ? (
         <>
           {result.mode === "actual" && review && (
-            <div className="review">
-              <span>
-                Test a recommendation on an isolated copy of the shop.
-              </span>
+            <div className="review notice">
+              <span>Test a candidate on an isolated copy of the shop.</span>
               <button onClick={() => review(sql)}>
                 Review optimization candidates →
               </button>

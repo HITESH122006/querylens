@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FlaskConical, Play, Square } from "lucide-react";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import { Loading, Problem } from "../components/Status";
-import { metric, Plan } from "../features/Plan";
+import { metric } from "../features/Plan";
 import { useResource } from "../hooks/useResource";
 import type { Candidate, Experiment, Results } from "../types/api";
+
+import { PlanComparison } from "../features/PlanComparison";
+const Charts = lazy(() => import("../features/Charts"));
 
 export type Selection = {
   sql: string;
   rule?: string;
+  starting?: boolean;
+  issue?: string;
+  expired?: boolean;
   run?: { proposal: Candidate; job: Experiment };
 };
 type Choose = (next: Selection) => void;
@@ -29,7 +35,7 @@ export function Lab({
     <>
       <header>
         <h1>Optimization Lab</h1>
-        <Link className="text-teal-700 font-semibold" to="/workbench">
+        <Link className="accent" to="/workbench">
           Back to workbench →
         </Link>
       </header>
@@ -44,11 +50,7 @@ export function Lab({
           <Link to="/workbench">Open Query Workbench →</Link>
         </section>
       ) : selection.run ? (
-        <Monitor
-          initial={selection.run.job}
-          proposal={selection.run.proposal}
-          sql={selection.sql}
-        />
+        <Monitor selection={selection} choose={choose} />
       ) : (
         <Review id={id} selection={selection} choose={choose} />
       )}
@@ -70,16 +72,28 @@ function Review({
     [id, selection.sql],
   );
   const { data, error, retry } = useResource(load);
-  const [pending, start] = useState(false);
-  const [issue, fail] = useState("");
+  const pending = selection.starting;
+  const issue = selection.issue;
   async function submit(proposal: Candidate) {
-    start(true);
+    choose({ ...selection, starting: true, issue: undefined });
     try {
       const job = await api.start(proposal.candidate_id);
-      choose({ ...selection, run: { proposal, job } });
+      choose({
+        ...selection,
+        starting: false,
+        issue: undefined,
+        run: { proposal, job },
+      });
     } catch (e) {
-      fail((e as Error).message);
-      start(false);
+      choose({
+        ...selection,
+        starting: false,
+        issue:
+          (e as Error).message +
+          (e instanceof ApiError
+            ? ""
+            : " Submission status unknown. Check reader availability before starting another run."),
+      });
     }
   }
   if (error) return <Problem message={error} retry={retry} />;
@@ -116,7 +130,15 @@ function Review({
             <Play />
             {pending ? "Starting…" : "Start experiment"}
           </button>
-          {issue && <Problem message={issue} retry={retry} />}
+          {issue && (
+            <Problem
+              message={issue}
+              retry={() => {
+                choose({ ...selection, issue: undefined });
+                retry();
+              }}
+            />
+          )}
         </section>
       ))}
     </>
@@ -139,13 +161,23 @@ function Proposal({ proposal: c, sql }: { proposal: Candidate; sql: string }) {
           {c.dataset_id} · v{c.dataset_version}
         </span>
       </div>
-      <h3>Original SQL</h3>
-      <pre>{sql}</pre>
-      <h3>Proposed change</h3>
-      <code>
-        {c.rewritten_sql ??
-          "B-tree on shop." + c.relation + " (" + c.columns.join(", ") + ")"}
-      </code>
+      <div className="sql-pair">
+        <div>
+          <h3>Original SQL</h3>
+          <pre>{sql}</pre>
+        </div>
+        <div>
+          <h3>Proposed change</h3>
+          <code>
+            {c.rewritten_sql ??
+              "B-tree on shop." +
+                c.relation +
+                " (" +
+                c.columns.join(", ") +
+                ")"}
+          </code>
+        </div>
+      </div>
       <dl className="proposal">
         <dt>Required</dt>
         <dd>{c.preconditions}</dd>
@@ -163,17 +195,36 @@ function Proposal({ proposal: c, sql }: { proposal: Candidate; sql: string }) {
 }
 
 function Monitor({
-  initial,
-  proposal,
-  sql,
+  selection,
+  choose,
 }: {
-  initial: Experiment;
-  proposal: Candidate;
-  sql: string;
+  selection: Selection;
+  choose: Choose;
 }) {
-  const [job, setJob] = useState(initial);
-  const [issue, fail] = useState("");
+  const { job, proposal } = selection.run!;
+  const { sql, issue, expired } = selection;
   const [cancelling, cancel] = useState(false);
+  const update = useCallback(
+    (next: Experiment) => {
+      if (next.experiment_id !== job.experiment_id)
+        throw new Error("Unexpected experiment ID. Retry status.");
+      choose({ ...selection, issue: undefined, run: { job: next, proposal } });
+    },
+    [choose, selection, job, proposal],
+  );
+  const fail = useCallback(
+    (e: Error) => {
+      const expired = e instanceof ApiError && e.code === "unknown_experiment";
+      choose({
+        ...selection,
+        expired,
+        issue: expired
+          ? "Experiment expired or the worker restarted. Analyze the query again for a new candidate."
+          : e.message + " Status unknown. The worker may still be running.",
+      });
+    },
+    [choose, selection],
+  );
   useEffect(() => {
     if (job.completed_at || issue || cancelling) return;
     const controller = new AbortController();
@@ -181,24 +232,23 @@ function Monitor({
       api
         .experiment(job.experiment_id, controller.signal)
         .then((next) => {
-          if (!controller.signal.aborted) setJob(next);
+          if (!controller.signal.aborted) update(next);
         })
         .catch((e: Error) => {
-          if (!controller.signal.aborted) fail(e.message);
+          if (!controller.signal.aborted) fail(e);
         });
-    }, 150);
+    }, 180);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [job, issue, cancelling]);
+  }, [job, issue, cancelling, update, fail]);
   async function stop() {
     cancel(true);
     try {
-      setJob(await api.cancel(job.experiment_id));
-      fail("");
+      update(await api.cancel(job.experiment_id));
     } catch (e) {
-      fail((e as Error).message);
+      fail(e as Error);
     } finally {
       cancel(false);
     }
@@ -207,11 +257,12 @@ function Monitor({
     <>
       <section className="panel detail">
         <div className="flex flex-wrap justify-between items-center gap-2">
-          <h2 aria-live="polite" className="capitalize">
+          <h2 aria-live="polite" className="stage">
+            {issue ? "Last known · " : ""}
             {readable(job.status)} · {job.measured_trials} / {job.total_trials}{" "}
             measured trials
           </h2>
-          {!job.completed_at && (
+          {!job.completed_at && !expired && (
             <button
               disabled={cancelling || job.cancel_requested}
               onClick={() => void stop()}
@@ -225,12 +276,32 @@ function Monitor({
         </div>
         <progress
           aria-label="Measured trials"
-          className="w-full accent-teal-700 my-3"
+          className="w-full my-3"
           value={job.measured_trials}
           max={job.total_trials}
         />
-        <code>{job.experiment_id}</code>
-        {issue && <Problem message={issue} retry={() => fail("")} />}
+        {!job.completed_at && !expired && (
+          <p>
+            The run continues across pages. Refreshing loses the monitor. Use
+            Cancel experiment to request cancellation.
+          </p>
+        )}
+        <div className="run-info">
+          <span>
+            {proposal.dataset_id} · {proposal.rule} · {proposal.relation}
+          </span>
+          <small>Run {job.experiment_id}</small>
+        </div>
+        {issue && (
+          <Problem
+            message={issue}
+            retry={
+              expired
+                ? undefined
+                : () => choose({ ...selection, issue: undefined })
+            }
+          />
+        )}
         {job.error && (
           <Problem
             message={
@@ -239,23 +310,56 @@ function Monitor({
           />
         )}
         <details>
-          <summary>Proposal · {proposal.rule}</summary>
+          <summary>Original SQL and proposal · {proposal.rule}</summary>
           <Proposal proposal={proposal} sql={sql} />
         </details>
       </section>
-      {job.results && <Comparison results={job.results} />}
+      {job.completed_at && job.results && <Comparison results={job.results} />}
     </>
   );
 }
 
 export function Comparison({ results: r }: { results: Results }) {
-  const [side, select] = useState(0);
   const { summary: s, equivalence: eq } = r;
   return (
     <>
       <section className="panel detail mt-4">
-        <h2 className="capitalize">{readable(r.outcome)}</h2>
+        <h2 className={"capitalize verdict " + r.outcome}>
+          {readable(r.outcome)}
+        </h2>
+        {r.outcome === "rejected" && (
+          <p className="error">
+            {s?.delta_ms != null && s.delta_ms < 0
+              ? "Faster, but the results differ. "
+              : ""}
+            Do not use this candidate.
+          </p>
+        )}
         <p>{r.explanation}</p>
+        {!eq && <p>Result verification unavailable.</p>}
+        {s && (
+          <div className="metrics">
+            <div>
+              Baseline median<b>{metric(s.baseline?.median, " ms")}</b>
+            </div>
+            <div>
+              Candidate median<b>{metric(s.candidate?.median, " ms")}</b>
+            </div>
+            <div>
+              Median change<b>{metric(s.delta_ms, " ms")}</b>
+              {metric(s.change_pct, "%", 2)}
+            </div>
+            <div>
+              Speedup<b>{metric(s.speedup, "×", 2)}</b>
+              {s.wins} paired wins
+            </div>
+          </div>
+        )}
+        {(s || r.pairs.length > 0) && (
+          <Suspense fallback={<Loading label="Loading charts" />}>
+            <Charts results={r} />
+          </Suspense>
+        )}
         {s && (
           <>
             <div className="overflow-x-auto">
@@ -288,9 +392,9 @@ export function Comparison({ results: r }: { results: Results }) {
               </table>
             </div>
             <p>
-              Change {metric(s.delta_ms, " ms")} · {metric(s.change_pct, "%")} ·
-              Speedup {metric(s.speedup, "×")} · {s.wins} wins · {s.losses}{" "}
-              losses · {s.failed_pairs} failed pairs
+              Candidate · {s.wins} wins · {s.losses} losses · {metric(s.ties)}{" "}
+              ties · {s.failed_pairs} failed pairs. IQR is the middle 50%
+              spread. — unavailable.
             </p>
           </>
         )}
@@ -303,7 +407,11 @@ export function Comparison({ results: r }: { results: Results }) {
                 " · " +
                   eq.rows.join(" / ") +
                   " rows · " +
-                  (eq.ordered ? "ordered" : "duplicates preserved")}
+                  (eq.ordered == null
+                    ? "order unavailable"
+                    : eq.ordered
+                      ? "ordered"
+                      : "duplicates preserved")}
               {eq.same_snapshot_except_all !== null &&
                 " · EXCEPT ALL " +
                   (eq.same_snapshot_except_all ? "passed" : "failed")}
@@ -322,8 +430,12 @@ export function Comparison({ results: r }: { results: Results }) {
         )}
         <p>
           Wall time {metric(r.wall_ms, " ms")} · Cleanup{" "}
-          {r.cleanup_verified ? "verified" : "unconfirmed"}
-          {r.baseline_intact ? " · Baseline verified" : ""}
+          {r.cleanup_verified ? "verified" : "unconfirmed"} · Baseline{" "}
+          {r.baseline_intact == null
+            ? "unchecked"
+            : r.baseline_intact
+              ? "verified"
+              : "failed integrity check"}
         </p>
         {!!r.pairs.length && (
           <details>
@@ -334,7 +446,7 @@ export function Comparison({ results: r }: { results: Results }) {
               Baseline starts odd pairs. Candidate starts even pairs. Block
               counts come from each plan root.
             </p>
-            <div className="overflow-auto max-h-96">
+            <div className="overflow-auto max-h-96" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -358,8 +470,8 @@ export function Comparison({ results: r }: { results: Results }) {
                       <tr key={i + "-" + j}>
                         <td>{i + 1}</td>
                         <td>{labels[j]}</td>
-                        <td>{t.error ?? metric(t.execution_ms)}</td>
-                        <td>{metric(t.planning_ms)}</td>
+                        <td>{t.error ?? t.execution_ms ?? "—"}</td>
+                        <td>{t.planning_ms ?? "—"}</td>
                         <td>{metric(t.shared_hits)}</td>
                         <td>{metric(t.shared_reads)}</td>
                         <td>{metric(t.temp_reads)}</td>
@@ -373,26 +485,7 @@ export function Comparison({ results: r }: { results: Results }) {
           </details>
         )}
       </section>
-      {r.profiles.length === 2 && (
-        <>
-          <div className="review">
-            <h2>Execution plans</h2>
-            <div className="flex gap-2">
-              {labels.map((name, i) => (
-                <button
-                  key={name}
-                  aria-pressed={i === side}
-                  className={side === i ? "primary" : ""}
-                  onClick={() => select(i)}
-                >
-                  {name} plan
-                </button>
-              ))}
-            </div>
-          </div>
-          <Plan key={side} result={r.profiles[side]} />
-        </>
-      )}
+      {r.profiles.length === 2 && <PlanComparison results={r} />}
     </>
   );
 }

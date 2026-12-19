@@ -9,6 +9,15 @@ import type {
   Capabilities,
 } from "../types/api";
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+  ) {
+    super(message);
+  }
+}
+
 const base = "http://127.0.0.1:8000/api/v1";
 async function request<T>(
   path: string,
@@ -32,8 +41,9 @@ async function request<T>(
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || !data)
-    throw new Error(
+    throw new ApiError(
       data?.message ?? "The API returned an unexpected response.",
+      data?.code ?? "unexpected",
     );
   return data;
 }

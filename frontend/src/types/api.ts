@@ -43,6 +43,14 @@ export type PlanNode = {
   "Shared Read Blocks": number | null;
   "Temp Read Blocks": number | null;
   "Temp Written Blocks": number | null;
+  "Actual Startup Time"?: number | null;
+  "Rows Removed by Filter"?: number | null;
+  "Rows Removed by Join Filter"?: number | null;
+  "Merge Cond"?: string | null;
+  "Join Filter"?: string | null;
+  "Recheck Cond"?: string | null;
+  "Sort Key"?: string[] | null;
+  Strategy?: string | null;
   Filter: string | null;
   "Hash Cond": string | null;
   "Index Cond": string | null;
@@ -121,6 +129,7 @@ export type Results = {
     delta_ms: number | null;
     wins: number;
     losses: number;
+    ties?: number;
     failed_pairs: number;
   } | null;
   index: { ddl: string; build_ms: number; bytes: number } | null;
@@ -132,6 +141,7 @@ export type Results = {
     ordered: boolean | null;
     same_snapshot_except_all: boolean | null;
   } | null;
+  estimates?: Record<string, unknown>[];
   profiles: Analysis[];
   pairs: Trial[][];
   cleanup_verified: boolean;
