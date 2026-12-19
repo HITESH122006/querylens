@@ -1,0 +1,48 @@
+# Private release review · 19 December 2026
+
+**GO for separately authorized Phase 5B preparation. NO-GO for exposure or public experiments.** This review covers the project-owned local environment only. See [test commands](../TESTING.md#phase-5a-release-verification), [operating limits](DEPLOYMENT.md#admission-and-lifecycle) and [observations](PERFORMANCE.md).
+
+## Boundaries exercised
+
+| Boundary | Evidence and residual risk |
+|---|---|
+| PostgreSQL | [Provisioning](../feasibility/provision.py) revokes public access and grants lens shop usage, table reads and selected built-ins. The role has four login slots and defaults to read-only. [Reader](../feasibility/database.py) uses explicit read-only repeatable-read transactions, fixed sockets and search path. Feasibility tests bypass the parser for independent permission checks, including in writable transactions. A stolen reader secret remains sensitive. |
+| SQL and resources | [Closed policy](../feasibility/sql_validation.py) checks one ASCII SELECT, allowed nodes, five table names, restricted joins, functions, subqueries and ordering. PostgreSQL independently parses the original SQL. No caller DSN, DDL or result rows. 8,192 SQL bytes, 300 nodes, depth 32, 16 KiB request, five-second upload, 1 MiB application response. Server statement/lock/idle-in-transaction bounds are 5 s / 500 ms / 15 s, work memory 4 MiB per operation and temp files 32 MiB per reader process. Tests exercised admission, rejection, spill, cancellation, timeout and reuse. These bounds do not cap total planner, parser or query memory. |
+| Privilege | Hosted inspection showed only the reader secret in FastAPI, read-only code and socket mounts, no worker source, Docker socket or administrator credential. API had only an internal bridge and no published port. DB and worker used network mode none. Only Nginx published 127.0.0.1:8443. Worker and offline tools hold provisioning authority. The worker checks IDs, eligibility and manifests again. Treat the shared Unix RPC boundary and host as trusted infrastructure. |
+| Browser | Exact HTTPS Host, supplied Origin and same-origin fetch metadata checks, mandatory Origin for unsafe methods and X-QueryLens header outside health. Proxy identity headers discarded, proxy trust disabled, hosted CORS absent. TLS 1.2/1.3, frame denial, nosniff, no referrer and same-origin script policy. Inline styles and blob workers remain necessary for this interface. A local certificate does not establish public TLS readiness. |
+| Ownership | Hosted capabilities issues an opaque host-only Secure, HttpOnly, SameSite=Strict cookie on path /. Two browser contexts and [authorization tests](../backend/tests/test_platform.py) confirmed foreign analysis/job reads and cancel return 404, unissued proposal submission 409 and isolated saved copies. Expiry and restart invalidate access. A bearer cookie is transferable if stolen. |
+| Storage | No hosted history or OpenAPI endpoints. Inspected tmpfs on /history. Hosted startup refuses persistent history and detected privileged mounts. Browser copies share origin and profile, independent of session expiry. Only a monitor ID is kept in sessionStorage. Reports include SQL and remain editable. The local named volume returned after rehearsal. Local browser checks deleted their own records. The SQLite file can change after a save/delete cycle. |
+| Admission | Two reader slots. Default 10 analysis operations/minute per visitor, 60 globally, 3 experiment starts/hour per visitor, 30 globally, 30 new sessions/minute, 512 sessions, 7,200 s lifetime. Polls and cancellation have independent windows. One job runs, two wait. The fourth request was denied in the shared queue test. Trials exclude other reader activity. In-memory limits require one API process and reset on restart. Shared addresses can see gateway throttling. |
+| Failures and logs | API logs route templates, status, elapsed time and exception class. Boundary errors redact provider diagnostics. Gateway and Uvicorn access logs are off. PostgreSQL suppresses statements and routine errors. Redaction and disconnect tests passed. Upstream or fatal system diagnostics can still be sensitive. No claim of complete forensic logging. |
+| Experiments | Default-off hosted capability and 403 on POST verified before and after temporary private testing. Only literal lowercase true or false is accepted by the settings loader for an explicit environment switch. Compose substitutes false for unset or empty values. Local lab experiments remain available. Refresh recovered a preparing job and its final result with a single submission. Worker timeout and cancellation fixtures interrupt real PostgreSQL and verify cleanup. |
+
+## Dependency and license review
+
+Both Python locks specify exact versions, including transitive packages. The Python, PostgreSQL and Nginx base images have digest pins. Node 26.13.1 matched .nvmrc. npm 11.20.0 resolved the installed tree without errors. 314 installed entries matched the lock. Of 350 locked package entries, 344 have integrity fields and six are bundled beneath the optional Tailwind WASM package. Python pins lack wheel hashes. No application dependency or benchmark version changed.
+
+- [npm audit](verification/phase5a/npm.json) reported zero advisories across the locked graph. Keep the DOMPurify 3.5.1 override. [pip-audit 2.10.1](verification/phase5a/pip.json) reported zero known advisories for all 31 exact pins with no skips. pip check passed. The tool warned about unhashed pins. These checks cover known registry reports at verification time.
+- **Build tool finding.** The base image supplies pip 25.0.1 outside the locks. [PyPI metadata](https://pypi.org/pypi/pip/25.0.1/json) reports six distinct CVEs. Fixed versions are 25.3 for CVE-2025-8869, 26.0 for CVE-2026-1703, 26.1 for CVE-2026-3219 and CVE-2026-6357, 26.1.2 for CVE-2026-8643 and 26.2 for CVE-2026-13346. [26.2](https://pypi.org/pypi/pip/26.2/json) had no listed advisories. A disposable Python 3.12.16 container accepted its hash-verified wheel, pip check and an offline dry run against installed dependencies. This did not validate a clean build with a changed installer. The existing image remains pinned. Upgrade or replace that build tool and verify a clean rebuild before release. Runtime endpoints never install packages.
+- Running PostgreSQL 17.12 and Nginx 1.30.9 match the reviewed upstream fixes on the [PostgreSQL 17 security page](https://www.postgresql.org/support/security/17/) and [Nginx advisory list](https://nginx.org/en/security_advisories.html). No full OS, native library or image scan was performed. Recheck exact release images including Debian, Alpine, OpenSSL and bundled libpq.
+- Starlette still warns that TestClient use of httpx is deprecated in favor of httpx2. Keep the passing pinned harness until a tested migration. Vite warns about the large lazy editor. No warning suppression or untested major application upgrades.
+
+The [npm lock](../frontend/package-lock.json) inventories package names, versions and licenses. Its 350 entries declare MIT 267, MIT-0 2, Apache-2.0 19, OFL-1.1 2, BlueOak-1.0.0 4, 0BSD 1, ISC 28, CC-BY-4.0 1, BSD-3-Clause 4, BSD-2-Clause 7, MPL-2.0 12, CC0-1.0 1, one MPL-2.0 OR Apache-2.0 and one combined MIT, ISC and BSD-3-Clause. The [production build](../frontend/vite.config.ts) packages license and notice files from every non-dev dependency into /THIRD-PARTY-NOTICES.txt. The HTTPS copy matched the build byte for byte. Keep this file with assets, including both font OFL notices, Monaco third-party notices, Lucide credits, D3/Victory terms and DOMPurify license alternatives. Review vendored code and any missing attribution independently before distribution.
+
+| Installed Python license | Packages |
+|---|---|
+| MIT | annotated-doc, annotated-types, anyio, ast_serialize, fastapi, h11, iniconfig, librt, mypy, mypy_extensions, pluggy, pydantic, pydantic_core, pytest, ruff, sqlglot, typing-inspection, plus image pip |
+| BSD-3-Clause | click, httpcore, httpx, idna, starlette, uvicorn |
+| BSD-2-Clause | Pygments |
+| Apache-2.0 or BSD-2-Clause | packaging |
+| Apache-2.0 | opentelemetry-api |
+| MPL-2.0 | certifi, pathspec (classifier and license file) |
+| LGPL-3.0-only | psycopg and psycopg-binary |
+| PSF-2.0 | typing_extensions |
+
+Preserve upstream license, copyright and applicable NOTICE files when packaging. For redistribution review corresponding source and replacement rights for LGPL libraries, covered-file source under MPL, native wheel contents and image components. Include Python PSF, PostgreSQL License and Nginx BSD notices where applicable. This inventory is not legal clearance for redistributing images.
+
+## Gates before public access
+
+1. Validate a dedicated Linux host, resource reserve, storage limits, alerts, off-host backups and a restore and rollback drill. No cloud capacity or sustained abuse resistance has been established.
+2. Establish real DNS, TLS renewal monitoring, exact canonical host checks across gateway, API and health probes, firewall rules, explicit outbound restrictions and trusted proxy policy. The gateway edge network can provide egress.
+3. Resolve the installer finding, audit release images, verify notices, review untrusted SQL and parser limits independently, and establish incident response, privacy and rate-limit monitoring. Rotation of anonymous sessions can undermine fairness.
+4. Keep live public experiments off even after analysis-only preparation. Require separate authorization after reviewing privileged worker isolation, queue fairness, resource extremes, orphaned work, cancellation under contention and recovery after abrupt failure.

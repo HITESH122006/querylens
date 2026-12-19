@@ -211,6 +211,7 @@ def test_quotas_and_expiration(monkeypatch):
         assert a.post("queries/validate", json=QUERY).is_success
         denied = a.post("analyses", json=ACTUAL)
         assert denied.status_code == 429 and denied.headers["retry-after"] == "60"
+        assert denied.json()["code"] == "rate_limit"
         assert b.post("analyses", json=ACTUAL).is_success
         now += 601
         assert a.get("datasets").status_code == 401
@@ -223,7 +224,8 @@ def test_global_and_submission_limits():
         a.get("capabilities")
         b.get("capabilities")
         assert a.post("analyses", json=ACTUAL).is_success
-        assert b.post("analyses", json=ACTUAL).status_code == 429
+        denied = b.post("analyses", json=ACTUAL)
+        assert denied.status_code == 429 and denied.json()["code"] == "rate_limit"
         body = {"candidate_id": "1" * 64}
         assert a.post("experiments", json=body).status_code == 409
         assert a.post("experiments", json=body).status_code == 429

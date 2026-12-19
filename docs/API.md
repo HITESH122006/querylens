@@ -65,6 +65,10 @@ curl -fsS "$base/experiments/$experiment_id"
 curl -fsS "$base/experiments/$experiment_id/cancel" -H 'Content-Type: application/json' -d '{}'
 ```
 
+## Hosted admission and retries
+
+Read the response code as well as HTTP status. API 429 `busy` signals capacity, `benchmark_active` signals exclusive work and `rate_limit` signals a quota window. Respect Retry-After when present. A gateway denial may lack JSON. Do not automatically resubmit an experiment after a lost response. See [workload observations](PERFORMANCE.md) and [operator recovery](OPERATIONS.md).
+
 ## Phase 4 additions
 
 The local OpenAPI document contains 16 paths and 17 operations. The hosted application omits OpenAPI and the five SQLite operations. `GET /capabilities` includes `profile` (local or hosted) and effective boolean `experiments`. The browser uses `/api/v1` through the Vite proxy or gateway. An optional Vite build-time `VITE_API_BASE` must be a relative rooted path ending in `/api/v1`. A custom prefix requires matching gateway routing. Requests reject redirects.

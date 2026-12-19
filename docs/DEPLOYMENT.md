@@ -83,7 +83,11 @@ One supported statement, 8,192 SQL bytes, 16 KiB request, 1 MiB response, five-s
 
 Health checks cover the gateway, API process, worker socket and database. Readiness additionally runs a restricted reader probe and can return busy during measurement. Worker SIGTERM requests cancellation and allows up to 35 seconds of cleanup within 45 seconds of container grace. API grace is 15 seconds within 20 seconds. A failed worker can restart and restore the candidate. Recreate the gateway with a changed API address. After interruption verify readiness and manifests. Never assume an expired job finished successfully.
 
-## Proposed Linux budget and remaining risks
+## Phase 5A operational guidance
+
+Use the [operator procedures](OPERATIONS.md), [defensive review](SECURITY.md), [measured sizing profiles](PERFORMANCE.md) and [reproduction steps](../TESTING.md#phase-5a-release-verification). Start private analysis-only validation with B limits on 2 vCPU, 4 GiB RAM and 40 GiB SSD. This estimate supersedes the original proposal below. The plain overlay still has the larger default caps. Explicit experiment environment settings must use lowercase true or false. Reapply the invoking UID when using Compose directly.
+
+## Historical Phase 4 proposal and remaining risks
 
 Start Phase 5 sizing tests with **4 vCPU, 8 GiB RAM and 40 GiB SSD** on a dedicated single host. These are proposals, not measured service capacity. PostgreSQL is capped at 2 CPUs and 2 GiB with 256 MiB shared memory. API and worker each have 1 CPU, 768 MiB and 64 MiB temporary memory. Gateway has 0.5 CPU, 128 MiB and a 16 MiB temporary filesystem. CPU ceilings may overlap. Reserve headroom for the OS, Docker, builds, caches and backups. Monitor volume free space and inodes, WAL, clone growth, temporary files, container logs, restart counts and memory pressure. Set disk alerts, log rotation and a host storage quota before any exposure. Compose does not cap the PostgreSQL volume.
 

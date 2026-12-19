@@ -2,6 +2,8 @@
 
 QueryLens is a PostgreSQL 17 laboratory for exploring how the planner estimates a query and what happens when PostgreSQL runs it. The workbench connects to a synthetic shop through a restricted FastAPI reader. The same app supports local development and a private [hosted rehearsal](docs/DEPLOYMENT.md). The [Phase 0 experiments](BENCHMARKS.md) remain independently reproducible.
 
+**Release status** · [Phase 5A](HANDOFF.md) verified privately. Review [security](docs/SECURITY.md), [hosting estimates](docs/PERFORMANCE.md) and [operations](docs/OPERATIONS.md) before deployment preparation. Public access and live public experiments remain on hold.
+
 ## Explore the interface
 
 | Page | What to inspect |
