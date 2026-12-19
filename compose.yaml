@@ -1,7 +1,7 @@
 name: querylens-phase0
 x-python: &python
   image: querylens-phase0-tools:local
-  build: .
+  build: {context: ., target: lab}
   network_mode: none
   read_only: true
   tmpfs: [/tmp:size=64m]
@@ -44,6 +44,45 @@ services:
   tools:
     <<: *python
     secrets: [admin, reader]
+  api:
+    image: querylens-analysis:local
+    user: "${QUERYLENS_UID:-1000}"
+    build: {context: ., target: analysis}
+    command: ["-m", "backend.app.main"]
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [api]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/readiness', timeout=4)"]
+      interval: 30s
+      start_interval: 2s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+    secrets: [reader]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      QUERYLENS_ENV: ${QUERYLENS_ENV:-development}
+      QUERYLENS_CONCURRENCY: ${QUERYLENS_CONCURRENCY:-2}
+    read_only: true
+    tmpfs: [/tmp:size=64m]
+    cpus: 1
+    mem_limit: 768m
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - sockets:/var/run/postgresql:ro
+      - ./backend:/lab/backend:ro
+      - ./.lab/catalog:/catalog:ro
+      - ./pyproject.toml:/lab/pyproject.toml:ro
+      - ./feasibility/__init__.py:/lab/feasibility/__init__.py:ro
+      - ./feasibility/database.py:/lab/feasibility/database.py:ro
+      - ./feasibility/sql_validation.py:/lab/feasibility/sql_validation.py:ro
+      - ./feasibility/plan_extractor.py:/lab/feasibility/plan_extractor.py:ro
+      - ./feasibility/plan_analyzer.py:/lab/feasibility/plan_analyzer.py:ro
+      - ./feasibility/recommendations.py:/lab/feasibility/recommendations.py:ro
   reader:
     <<: *python
     secrets: [reader]
@@ -55,3 +94,6 @@ secrets:
 volumes:
   data:
   sockets:
+networks:
+  api:
+    driver: bridge

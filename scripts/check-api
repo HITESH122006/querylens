@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+QUERYLENS_UID=$(id -u)
+export QUERYLENS_UID
+cd "$(dirname "$0")/.."
+docker compose run --rm -T --entrypoint sh api -ec '
+  python -m ruff check --no-cache backend
+  python -m ruff format --check --no-cache backend
+  python -m mypy --cache-dir=/tmp/mypy backend/app
+  python -m pytest -q backend/tests
+'

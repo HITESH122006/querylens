@@ -8,3 +8,19 @@ dependencies = ["psycopg[binary]==3.3.10", "sqlglot==30.41.0"]
 testpaths = ["feasibility/tests"]
 markers = ["integration: requires the isolated, initialized Compose lab"]
 addopts = "-p no:cacheprovider --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "feasibility.*"
+follow_imports = "silent"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "C4", "BLE"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["backend","feasibility"]

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+QUERYLENS_UID=$(id -u)
+export QUERYLENS_UID
+cd "$(dirname "$0")/.."
+umask 077
+scripts/setup.sh
+mkdir -p .lab/catalog
+scripts/lab -m feasibility.export_catalog > .lab/catalog/schema.tmp
+mv .lab/catalog/schema.tmp .lab/catalog/schema.json
+docker compose up -d --build --wait api
