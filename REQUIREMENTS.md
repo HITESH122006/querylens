@@ -33,3 +33,11 @@ The HTTP request and response budgets are 16 KiB and 1 MiB. The existing 100,000
 An actual profile can nominate registered single-key B-trees, the exact Phase 0 F ordered scan or the existing DATE transformation. The broad status filter is a negative control. Existing indexes and diagnostic findings do not authorize changes. Explicit selection is required. The worker revalidates the original query, catalog, eligible ID, dataset version and checksums. Client DDL, rewritten SQL, timing settings and external targets are excluded.
 
 The [eleven-route contract](docs/API.md) retains the analysis budgets. Experiments add one active slot, two waiting slots, a five-minute work deadline, per-statement limits and cancellation. The Phase 0 protocol, complete comparison budgets and classification thresholds remain fixed. A mismatch means rejection. An unavailable comparison precludes a measured verdict. Keep raw samples, failures and both profiles visible. Cleanup restores a disposable clone and preserves the baseline. The Lab has no persistent history. Authentication, public execution, external databases, AI, exports and unrestricted transformations remain outside scope.
+
+## Phase 3 · local frontend
+
+The four active routes share the dark interface, active dataset and connection state. Support desktop, tablet and phone layouts, keyboard controls, alternative table views and direct entry. Use server metadata for all counts, keys and edges. Keep estimates, recorded measurements and unavailable metrics distinct. Present cost in planner units and show actual rows and times per loop. Never total inclusive parent and child counters.
+
+Analysis must invalidate edited SQL, discard stale replies and support cancellation. Preserve proposal evidence, restrictions and explicit start. Show actual worker progress, failures, cleanup, equivalence and verdict. Compare measured pairs, execution distributions and root blocks with numerical alternatives. Keep profile comparison independent of the repeated timing trials. A mismatch overrides favorable timing. The [Phase 3 register](HANDOFF.md) maps these requirements to verification.
+
+The eleven endpoints, safety limits, supported transformations and experiment protocol are unchanged. History, exports, deployment, authentication, additional engines, external connections and AI remain out of scope.

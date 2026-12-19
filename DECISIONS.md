@@ -46,3 +46,11 @@ The local shell, Git and OpenSSL-compatible random generator are host prerequisi
 - Use a Unix socket, kernel file lock and one in-memory consumer. The worker independently validates IDs and uses a separate reader for SQL. No broker, privileged HTTP route or administrative secret in the API. Restore a pristine candidate after use because existing offline tests require both clones.
 - Keep verification before warm-ups as in the frozen protocol. Recheck isolation after trials. Preserve individual timings and root counters, plus estimated and profiled plans. Suppress ratios at or below 0.001 ms. The final outcome takes precedence over performance when rows differ.
 - A wrong-year substitution and forced slow statement exist solely in isolated Pytest fixtures. No HTTP request can enable them. CI checks correctness and recomputes saved evidence without requiring a speedup on hosted hardware.
+
+## Phase 3 · 19 December 2026
+
+- Keep React, TypeScript, React Router, Vite, Tailwind, Inter, JetBrains Mono, Lucide, Monaco and React Flow. Use shared dark surfaces, visible focus rings, text labels and distinct operation icons. Table alternatives preserve access when a dense graph must be zoomed.
+- Reuse React Flow for the catalog. Reference depth and column order suffice for the fixed shop. The plan graph still uses the backend's normalized paths. The two graphs encode different relationships.
+- Pin Recharts 3.11.3 (MIT) for grouped bars. Keep the linear zero origin even when the candidate is extremely fast. Label medians and expose trial values in tables. Keep planning, index build, verification, profile and paired execution measurements separate.
+- Pin Playwright Core 1.66.1 (Apache-2.0) as a development dependency. The local production check uses installed Chrome. This adds no runtime browser driver or downloaded browser binary. The existing CI runs the new Vitest cases automatically.
+- Keep only the active experiment selection in React memory. In-app navigation preserves polling, while refresh discards the UI context. History and cross-restart recovery require separate Phase 4 decisions.
