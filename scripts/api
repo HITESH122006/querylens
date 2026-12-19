@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+QUERYLENS_UID=$(id -u)
+export QUERYLENS_UID
 cd "$(dirname "$0")/.."
 umask 077
 scripts/setup.sh

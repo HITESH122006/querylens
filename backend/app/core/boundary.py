@@ -39,9 +39,6 @@ class Boundary:
                 scope, receive, send
             )
             return
-        if scope["method"] == "OPTIONS":
-            await self.app(scope, receive, send)
-            return
         bounded = scope["path"] not in {
             "/api/v1/health",
             "/api/v1/capabilities",

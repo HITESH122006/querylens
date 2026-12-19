@@ -1,3 +1,5 @@
+import asyncio
+import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -266,8 +268,81 @@ def test_busy(client, monkeypatch):
         future = pool.submit(client.post, BASE + "/analyses", json=ACTUAL)
         try:
             assert entered.wait(3)
-            assert client.post(BASE + "/analyses", json=ACTUAL).status_code == 429
+            origin = "http://127.0.0.1:5173"
+            res = client.post(
+                BASE + "/analyses", json=ACTUAL, headers={"Origin": origin}
+            )
+            assert res.status_code == 429
+            assert res.headers["access-control-allow-origin"] == origin
             assert client.get(BASE + "/health").status_code == 200
         finally:
             release.set()
         assert future.result().status_code == 200
+
+
+def test_size_limit_and_recovery(client, monkeypatch):
+    monkeypatch.setattr("backend.app.core.boundary.RESPONSE_BYTES", 512)
+    result = client.post(BASE + "/analyses", json=ACTUAL)
+    assert result.status_code == 413
+    assert result.json()["code"] == "too_large"
+    assert client.get(BASE + "/readiness").is_success
+
+
+def test_stale_catalog(client, monkeypatch):
+    data = json.loads(Path("/catalog/schema.json").read_bytes())
+    next(t for t in data["tables"] if t["name"] == "customers")["rows"] = 0
+    monkeypatch.setattr(Path, "read_bytes", lambda _: json.dumps(data).encode())
+    assert client.get(BASE + "/datasets").json()["code"] == "catalog_unavailable"
+
+
+def test_disconnect_cancels_postgres(monkeypatch):
+    """An ASGI disconnect interrupts a real profile before the statement timeout."""
+    started = Event()
+    connections = []
+    original = analysis.explain
+
+    def capture(conn, sql, mode):
+        connections.append(conn)
+        started.set()
+        return original(conn, sql, mode)
+
+    monkeypatch.setattr(analysis, "explain", capture)
+    slow = (
+        "SELECT count(*) FROM order_items a JOIN order_items b ON a.quantity=b.quantity"
+    )
+    body = json.dumps({**ACTUAL, "sql": slow}).encode()
+    messages = []
+
+    async def simulate():
+        app = create_app(Settings())
+        sent = False
+
+        async def receive():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": body}
+            assert await asyncio.to_thread(started.wait, 2)
+            await asyncio.sleep(0.2)
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            messages.append(message)
+
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "scheme": "http",
+            "path": BASE + "/analyses",
+            "headers": [
+                (b"host", b"localhost"),
+                (b"content-type", b"application/json"),
+            ],
+            "query_string": b"",
+            "http_version": "1.1",
+        }
+        await asyncio.wait_for(app(scope, receive, send), timeout=4)
+
+    asyncio.run(simulate())
+    assert messages[0]["status"] == 504
+    assert len(connections) == 1 and connections[0].closed

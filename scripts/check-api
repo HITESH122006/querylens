@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+QUERYLENS_UID=$(id -u)
+export QUERYLENS_UID
 cd "$(dirname "$0")/.."
 docker compose run --rm -T --entrypoint sh api -ec '
   python -m ruff check --no-cache backend

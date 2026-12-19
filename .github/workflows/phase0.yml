@@ -1,4 +1,4 @@
-name: Phase 0 verification
+name: QueryLens verification
 on: [push, pull_request]
 permissions:
   contents: read
@@ -11,5 +11,19 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/check.sh
+      - run: scripts/api
+      - run: scripts/check-api
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: frontend/.nvmrc
+          package-manager-cache: false
+      - name: Verify workbench against the running API
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run test:live
+          npm run build
       - if: always()
         run: docker compose down --volumes

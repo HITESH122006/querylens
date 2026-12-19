@@ -46,6 +46,7 @@ services:
     secrets: [admin, reader]
   api:
     image: querylens-analysis:local
+    user: "${QUERYLENS_UID:-1000}"
     build: {context: ., target: analysis}
     command: ["-m", "backend.app.main"]
     ports: ["127.0.0.1:8000:8000"]

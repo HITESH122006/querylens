@@ -15,17 +15,18 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     install_errors(app)
     app.include_router(router)
+    app.add_middleware(Boundary, settings=settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
-    app.add_middleware(Boundary, settings=settings)
     return app
 
 
 if __name__ == "__main__":
+    logging.getLogger("sqlglot").setLevel(logging.ERROR)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     # Only Compose publishes this private container port, on host loopback.
     uvicorn.run(
