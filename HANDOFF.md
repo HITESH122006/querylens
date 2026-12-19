@@ -1,6 +1,34 @@
 # QueryLens handoff
 
-## Phase 4 acceptance · 19 December 2026
+## Phase 5A release verification · 19 December 2026
+
+**GO for separately authorized Phase 5B preparation. NO-GO for public exposure. Keep public experiments disabled.** Branch `feature/phase-5a-release-verification` began at develop merge 175abd8 (Phase 4 PR #5, both CI checks passed per the supplied checkpoint). The 91 earlier gates are historical. This pass adds 17 local verification gates. No Phase 5A remote CI result, purchase, push, deployment or merge is claimed.
+
+[Exact commands and counts](TESTING.md#phase-5a-release-verification) · [Security and dependency findings](docs/SECURITY.md) · [Sizing, traffic and frontend](docs/PERFORMANCE.md) · [Operations and rollback](docs/OPERATIONS.md) · [Filtered evidence](docs/verification/phase5a/)
+
+| Gate | Status | Evidence |
+|---|---|---|
+| P5A-01 | PASS | All 306 existing tests plus five gate regressions passed. Three archive audits and language checks passed. |
+| P5A-02 | PASS | Independent reader denials and read-only tests. Hosted ports, networks, mounts and credentials inspected. |
+| P5A-03 | PASS | Visitor tests and two Chrome contexts denied cross-owner access. |
+| P5A-04 | PASS | Request, response, SQL, spill, timeout and admission tests. Docker limits inspected. |
+| P5A-05 | PASS | 1, 2, 5 and paced 10 visitor groups measured in A, B and C. |
+| P5A-06 | PASS | 135 successes, 27 busy, zero rate-limit or unexpected workload failures. Quota tests exercised the separate rate-limit code. |
+| P5A-07 | PASS | All 24 pre/post readiness checks passed. Four healthy containers after each workload. |
+| P5A-08 | PASS | Queue cancellation, active interruption, timeout, cleanup, refresh and corrected restart verified. |
+| P5A-09 | PASS | Standard manifests, ordered checksums, indexes and live catalog equality verified after workloads and restoration. |
+| P5A-10 | PASS | Sampled cgroups, CPU throttling, disk, temporary counters, clone and index measurements retained. |
+| P5A-11 | PASS | Profile B estimated minimum for private analysis-only host validation. No cloud guarantee. |
+| P5A-12 | PASS | Both lock audits, separate pip advisories, license inventory and packaged notices documented. Installer remediation pending. |
+| P5A-13 | PASS | Production build, six routes, responsive Chrome, browser refresh, exports and disabled and enabled HTTPS checks. |
+| P5A-14 | PASS | Startup, shutdown, backup, recovery and rollback procedures documented. Restore rehearsal pending. |
+| P5A-15 | PASS | Reviewed changed files, ignored secrets and saved history. No private records included. |
+| P5A-16 | PASS | Public deployment requirements and outstanding risks listed in the security review. |
+| P5A-17 | PASS | Verified disabled hosted capability and 403 before and after private enablement. Gateway removed afterward. |
+
+Proposed private starting host is 2 vCPU, 4 GiB RAM, 40 GiB SSD, with B limits. Five simultaneous requests overflow the two-slot policy. Resolve build-tool advisories, host/network controls, backup validation, TLS, monitoring, release image and independent security review before public use. The local production-origin API and existing Vite preview are restored. The earlier sections describe historical states.
+
+## Historical Phase 4 acceptance · 19 December 2026
 
 **GO for a separately authorized Phase 5 security and load review. NO-GO for public exposure or enabling experiments for visitors.** The 23 Phase 4 criteria passed in the local and loopback HTTPS environments. This is a local release candidate. Phase 4 hosted CI has not run. Nothing has been pushed or deployed.
 

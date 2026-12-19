@@ -117,6 +117,16 @@ def test_hosted_fails_closed(args):
         Settings(profile="hosted", **args)
 
 
+@pytest.mark.parametrize("flag", ["on", "yes", "1", "TRUE", ""])
+def test_public_gate_requires_explicit_boolean(monkeypatch, flag):
+    monkeypatch.setenv("QUERYLENS_PROFILE", "hosted")
+    monkeypatch.setenv("QUERYLENS_ENV", "production")
+    monkeypatch.setenv("QUERYLENS_ORIGIN", ORIGIN)
+    monkeypatch.setenv("QUERYLENS_PUBLIC_EXPERIMENTS", flag)
+    with pytest.raises(ValueError, match="QUERYLENS_PUBLIC_EXPERIMENTS"):
+        Settings.load()
+
+
 def test_gate_and_no_public_history():
     app = hosted()
     assert not hasattr(app.state, "history")
@@ -201,6 +211,7 @@ def test_quotas_and_expiration(monkeypatch):
         assert a.post("queries/validate", json=QUERY).is_success
         denied = a.post("analyses", json=ACTUAL)
         assert denied.status_code == 429 and denied.headers["retry-after"] == "60"
+        assert denied.json()["code"] == "rate_limit"
         assert b.post("analyses", json=ACTUAL).is_success
         now += 601
         assert a.get("datasets").status_code == 401
@@ -213,7 +224,8 @@ def test_global_and_submission_limits():
         a.get("capabilities")
         b.get("capabilities")
         assert a.post("analyses", json=ACTUAL).is_success
-        assert b.post("analyses", json=ACTUAL).status_code == 429
+        denied = b.post("analyses", json=ACTUAL)
+        assert denied.status_code == 429 and denied.json()["code"] == "rate_limit"
         body = {"candidate_id": "1" * 64}
         assert a.post("experiments", json=body).status_code == 409
         assert a.post("experiments", json=body).status_code == 429

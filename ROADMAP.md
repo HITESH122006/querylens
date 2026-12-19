@@ -20,9 +20,13 @@ The four active routes share responsive navigation and reader status. Inspect no
 
 One app now provides explicit SQLite saves locally, browser copies in the hosted profile, refresh recovery, structured reports, static frontend assets and a private HTTPS gateway to real PostgreSQL. Public experiment execution defaults off. The [handoff](HANDOFF.md) covers verification and outstanding risks. Original captures remain educational controls.
 
-## Phase 5 · pending separate authorization
+## Phase 5A · verified privately
 
-Review the branch and hosted CI. Validate load, abuse resistance, anonymous fairness, disk and memory budgets, TLS, network policy, logging, recovery and operator procedures before deciding on public access or experiment enablement. No public endpoint or infrastructure purchase is part of Phase 4.
+Phase 4 merged through PR #5 at 175abd8. All [17 local gates](HANDOFF.md) passed. Review [resource evidence](docs/PERFORMANCE.md), [security findings](docs/SECURITY.md) and [operations](docs/OPERATIONS.md). No public deployment or experiment approval.
+
+## Phase 5B · pending separate authorization
+
+Prepare a private Linux validation target, remediate installer and image risks, test external controls and restore procedures, and review abuse resistance. Decide on public analysis separately from live experiments.
 
 ## Later work
 

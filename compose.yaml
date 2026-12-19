@@ -1,4 +1,7 @@
 name: querylens-phase0
+x-logging: &logging
+  driver: local
+  options: {max-size: "10m", max-file: "3"}
 x-python: &python
   image: querylens-phase0-tools:local
   build: {context: ., target: lab}
@@ -20,6 +23,8 @@ x-python: &python
     - ./experiments/results:/lab/experiments/results
 services:
   db:
+    logging: *logging
+    stop_grace_period: 60s
     image: postgres:17-bookworm@sha256:73ff6ad13849baed31c40cddafedc540c259970a7217455e7ef0564b5e833708
     network_mode: none
     cpus: 2
@@ -47,12 +52,13 @@ services:
     <<: *python
     secrets: [admin, reader]
   worker:
+    logging: *logging
     image: querylens-worker:local
     build: {context: ., target: analysis}
     user: "${QUERYLENS_UID:-1000}"
     command: ["-m", "backend.worker.server"]
     network_mode: none
-    restart: on-failure
+    restart: "on-failure:3"
     stop_grace_period: 45s
     secrets: [admin, reader]
     depends_on:
@@ -81,6 +87,7 @@ services:
       - ./experiments/definitions:/lab/experiments/definitions:ro
       - ./pyproject.toml:/lab/pyproject.toml:ro
   api:
+    logging: *logging
     image: querylens-analysis:local
     user: "${QUERYLENS_UID:-1000}"
     build: {context: ., target: analysis}

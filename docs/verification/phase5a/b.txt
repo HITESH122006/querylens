@@ -1,0 +1,54 @@
+/querylens-phase0-db-1 1610612736 1000000000 none local 0 healthy false
+/querylens-phase0-api-1 536870912 500000000 querylens-phase0_private local 0 healthy false
+/querylens-phase0-worker-1 536870912 350000000 none local 0 healthy false
+/querylens-phase0-gateway-1 100663296 150000000 querylens-phase0_edge local 0 healthy false
+4	/tmp
+103010304
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+0
+0	/tmp
+67801088
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+0
+0	/tmp
+57032704
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+0
+4	/tmp
+12443648
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+0
+209540	/var/lib/postgresql/data
+98316	/var/lib/postgresql/data/pg_wal
+Standard manifests and catalogs verified
+database, bytes, temp files, temp bytes
+baseline 43316915 0 0
+candidate 43366067 0 0
+postgres 7747251 0 0
+source 43366067 4 25949760
+template0 7569935 0 0
+template1 7651855 0 0

@@ -1,6 +1,7 @@
 # Merge with compose.yaml. Only the TLS gateway publishes a loopback port.
 services:
   api:
+    restart: "on-failure:3"
     ports: !reset []
     networks: !override [private]
     volumes:
@@ -24,6 +25,10 @@ services:
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import Request,urlopen; urlopen(Request('http://127.0.0.1:8000/api/v1/health',headers={'Host':'127.0.0.1:8443'}),timeout=4)"]
   gateway:
+    restart: "on-failure:3"
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
     image: nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     user: "${QUERYLENS_UID:-1000}"
     entrypoint: ["nginx", "-g", "daemon off;"]

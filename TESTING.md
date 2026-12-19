@@ -218,6 +218,7 @@ Ruff lint and format, mypy, ESLint, Prettier, TypeScript, Vite and all three sav
 For the restart check save a local analysis and completed experiment, export each report and keep the JSON files. With no activity, restart the worker first. The former job GET must return 404 while the history record still matches the export. Then check both saved records after each API operation. Use the actual record UUIDs and file paths. The following comparison takes a report filename as its last argument.
 
 ```sh
+export QUERYLENS_UID=$(id -u) QUERYLENS_ENV=production
 docker compose restart worker
 docker compose up -d --no-deps --wait worker
 docker compose restart api
@@ -241,3 +242,172 @@ with exclusive():
 ```
 
 Both exported local records matched after restart and container replacement. The test records were deleted afterward. The [hosted exports](docs/verification/phase4/) are separate evidence and do not exist in the local lab.
+
+## Phase 5A release verification
+
+19 December 2026 on feature/phase-5a-release-verification from 175abd8. Use the initialized standard lab with no other work running. Preserve .lab, named volumes and all archives. The host sampler uses Python 3.9+, cgroup v2 and default Compose project names. Use Bash from the repository root. See [security](docs/SECURITY.md), [performance](docs/PERFORMANCE.md), [operations](docs/OPERATIONS.md) and [acceptance](HANDOFF.md). The following is the repeatable sequence. Do not repeat against a public host.
+
+| Suite | Existing retained | Added | Passed |
+|---|---:|---:|---:|
+| Feasibility | 191 | 0 | 191 |
+| Restricted API | 61 | 5 | 66 |
+| Worker | 16 | 0 | 16 |
+| Frontend component and state | 36 | 0 | 36 |
+| Live client | 2 | 0 | 2 |
+| Total | 306 | 5 | 311 |
+
+All three archived audits, API and worker Ruff lint and format, mypy, ESLint, Prettier, TypeScript and production build passed. Feasibility timeout and cancel took 5.004 s and 0.209 s with SQLSTATE 57014. The five added cases cover ambiguous deployment flags. The checks below are outside the automated count.
+
+### Regression and browser
+
+```bash
+set -e
+git status --short --branch
+docker info --format '{{.NCPU}} {{.MemTotal}} {{.ServerVersion}}'
+docker compose ps
+scripts/verify-standard
+docker compose stop api worker
+scripts/lab -m pytest -q -s
+scripts/lab -m feasibility.audit native
+scripts/lab -m feasibility.audit verified
+scripts/lab -m feasibility.audit_phase2
+QUERYLENS_ENV=production scripts/api
+scripts/check-api
+npm --prefix frontend ls --all
+npm --prefix frontend run lint
+(cd frontend && node_modules/.bin/prettier --check src tests vite.config.ts vitest.live.ts)
+npm --prefix frontend test
+(cd frontend && node_modules/.bin/tsc --noEmit)
+npm --prefix frontend run build
+npm --prefix frontend run test:live
+npm --prefix frontend run preview
+```
+
+A matching Vite preview was already running. The second launcher refused the duplicate. Its existing index matched dist, so the original process was reused and preserved. Use a second terminal with Chrome installed. Stop only a preview you started yourself before switching profiles. The installed locked frontend tree was reused.
+
+```bash
+set -e
+curl -fsS http://127.0.0.1:4173/ | cmp - frontend/dist/index.html
+npm --prefix frontend run test:browser
+node frontend/tests/platform.mjs local
+export QUERYLENS_UID=$(id -u) QUERYLENS_ENV=production
+docker compose up -d --no-deps --wait worker
+scripts/verify-standard
+docker compose exec -T worker python -c 'from feasibility.provision import exclusive, build_index
+with exclusive(): print(build_index("orders",["customer_id"]))'
+docker compose restart worker
+docker compose up -d --no-deps --wait worker
+scripts/verify-standard
+curl -fsS http://127.0.0.1:8000/api/v1/readiness
+QUERYLENS_PUBLIC_EXPERIMENTS=false scripts/rehearse
+node frontend/tests/platform.mjs disabled
+```
+
+The first restart drill exposed an incorrect default UID on recreation. The sequence above is the corrected run. See [recovery](docs/OPERATIONS.md). Chrome completed all 23 checkpoints with zero page overflow at 1440, 820 and 390 CSS pixels. Platform runs at 1440 and 390 verified all six pages, navigation, history and filtering, editor, plans, archive, refresh, A4 printing and JSON equality. The enabled runs recovered preparing and completed states after reload with one submission. Second hosted context denied analysis, copies, candidate, job and cancel. The disabled run passed before and after. This does not cover other browser engines, physical phones or printers.
+
+### Gateway inspection and size checks
+
+```bash
+(
+export COMPOSE_FILE=compose.yaml:compose.hosted.yaml
+docker inspect querylens-phase0-api-1 --format '{{range .Mounts}}{{.Type}} {{.Destination}} {{.RW}} {{println}}{{end}}'
+docker network inspect querylens-phase0_private --format '{{.Internal}}'
+docker compose exec -T db sh -c 'du -sk "$PGDATA"; du -sk "$PGDATA/pg_wal"; df -ki "$PGDATA"'
+for service in db api worker gateway; do docker compose exec -T "$service" du -sk /tmp; done
+docker compose exec -T api sh -c 'test ! -e /run/secrets/admin && test ! -e /var/run/docker.sock && test ! -e /lab/backend/worker && test ! -e /history/querylens.sqlite3'
+curl --cacert .lab/tls/cert.pem -fsS https://127.0.0.1:8443/THIRD-PARTY-NOTICES.txt | cmp - frontend/dist/THIRD-PARTY-NOTICES.txt
+for file in frontend/dist/assets/*.js; do echo "$file"; curl -fsS --cacert .lab/tls/cert.pem -H 'Accept-Encoding: gzip' https://127.0.0.1:8443/${file#frontend/dist/} -o /dev/null -w '%{size_download}\n'; done
+)
+python3 - <<'PY'
+from pathlib import Path
+dist = Path("frontend/dist")
+files = [p for p in dist.rglob("*") if p.is_file()]
+initial = [p for p in files if p.suffix == ".js" and p.name in (dist/"index.html").read_text()]
+print(len(files), sum(p.stat().st_size for p in files), sum(p.stat().st_size for p in initial))
+for p in files:
+    print(p.name, p.stat().st_size)
+PY
+```
+
+### Sizing and experiment sample
+
+Use a new private output directory for each run. The recorded run used .lab/p5a. The summary files in [verification](docs/verification/phase5a/) contain only timings, resource data and public dependency metadata. No historical benchmark scripts are invoked. The experiment mode submits exactly one existing selective scan in addition to the browser workflow.
+
+```bash
+set -e
+out=$(mktemp -d .lab/p5a.XXXXXX)
+postcheck() {
+docker inspect querylens-phase0-{db,api,worker,gateway}-1 --format '{{.Name}} {{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.NetworkMode}} {{.HostConfig.LogConfig.Type}} {{.RestartCount}} {{.State.Health.Status}} {{.State.OOMKilled}}'
+for service in db api worker gateway; do docker compose exec -T "$service" sh -c 'du -sk /tmp; cat /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.swap.current'; done
+docker compose exec -T db sh -c 'du -sk "$PGDATA"; du -sk "$PGDATA/pg_wal"'
+scripts/verify-standard
+}
+(
+for profile in a b c; do
+export QUERYLENS_UID=$(id -u) QUERYLENS_PUBLIC_EXPERIMENTS=false
+export COMPOSE_FILE=compose.yaml:compose.hosted.yaml:deploy/sizing/$profile.yaml
+docker compose config -q
+docker compose stop gateway api worker
+docker compose up -d --force-recreate --wait db worker api gateway
+docker inspect querylens-phase0-{db,api,worker,gateway}-1 --format '{{.Name}} {{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.NetworkMode}} {{.HostConfig.LogConfig.Type}} {{.RestartCount}} {{.State.Health.Status}} {{json .NetworkSettings.Ports}}'
+
+python3 scripts/measure-hosted.py analysis > "$out/$profile.json"
+postcheck > "$out/$profile.stats"
+done
+)
+(
+set -e
+trap 'QUERYLENS_PUBLIC_EXPERIMENTS=false scripts/rehearse || scripts/rehearse stop' EXIT
+QUERYLENS_PUBLIC_EXPERIMENTS=true scripts/rehearse
+node frontend/tests/platform.mjs hosted
+python3 scripts/measure-hosted.py experiment > "$out/experiment.json"
+postcheck > "$out/experiment.stats"
+)
+node frontend/tests/platform.mjs disabled
+curl --cacert .lab/tls/cert.pem -fsS -H 'X-QueryLens: 1' https://127.0.0.1:8443/api/v1/capabilities | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["profile"],d["experiments"],d["limits"]); assert d["profile"]=="hosted" and d["experiments"] is False'
+docker compose -f compose.yaml -f compose.hosted.yaml ps
+docker compose -f compose.yaml -f compose.hosted.yaml exec -T gateway nginx -t
+scripts/rehearse stop
+docker compose -f compose.yaml -f compose.hosted.yaml rm -f gateway
+QUERYLENS_ENV=production scripts/api
+scripts/verify-standard
+docker compose ps
+docker inspect querylens-phase0-api-1 --format '{{range .Mounts}}{{if eq .Destination "/history"}}{{.Type}} {{.Name}} {{.Destination}}{{end}}{{end}}'
+curl -fsS http://127.0.0.1:8000/api/v1/readiness
+```
+
+The exit handler restores the default hosted gate on normal completion or error. If interrupted forcibly, stop the rehearsal and run the explicit disabled startup and capability check before further work. The last local startup intentionally restores the original local profile where private experiments are available.
+
+### Dependency and source checks
+
+Use only public package metadata in advisory requests. The audit container has no lab mounts. The first pip wheel download timed out. The longer timeout below succeeded in a disposable image. It did not update the pinned base.
+
+```bash
+npm --prefix frontend audit --json
+docker compose exec -T api python -m pip check
+docker compose exec -T api python -c 'import importlib.metadata as m
+for p in sorted(m.distributions(), key=lambda p:p.name.lower()):
+    print(p.name, p.version, p.metadata.get("License-Expression") or p.metadata.get("License") or p.metadata.get_all("Classifier"))'
+( cat requirements.lock; tail -n +2 backend/requirements.lock ) | docker run --rm -i --entrypoint sh querylens-analysis:local -ec 'python -m venv /tmp/audit; /tmp/audit/bin/pip install --disable-pip-version-check -q pip-audit==2.10.1; /tmp/audit/bin/pip-audit --disable-pip --no-deps --strict -r /dev/stdin -f json'
+for version in 25.0.1 26.2; do
+  curl -fsS --max-time 20 "https://pypi.org/pypi/pip/$version/json" | python3 -c 'import json,sys;print([(x["id"],x["aliases"],x["fixed_in"],x["withdrawn"]) for x in json.load(sys.stdin)["vulnerabilities"]])'
+done
+echo 'pip==26.2 --hash=sha256:931c303696af6fa3417112103b1cad26890e5a07eccb5b99783700e33f2b8aad' | docker run -i --rm --entrypoint sh querylens-analysis:local -ec 'python -m pip --disable-pip-version-check install --timeout 90 --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /dev/stdin; python -m pip check; python -m pip install --no-index --dry-run -r backend/requirements.lock > /tmp/check && tail -2 /tmp/check'
+docker run --rm --network none --entrypoint ruff -i querylens-analysis:local check --no-cache --stdin-filename scripts/measure-hosted.py - < scripts/measure-hosted.py
+docker run --rm --network none --entrypoint ruff -i querylens-analysis:local format --check --stdin-filename scripts/measure-hosted.py - < scripts/measure-hosted.py
+git diff --check 175abd8
+git diff --exit-code 175abd8 -- experiments
+git status --short --branch
+```
+
+Both quota cases were rerun after strengthening the response-code assertions. They are already part of the 66 API tests.
+
+```bash
+QUERYLENS_UID=$(id -u) QUERYLENS_ENV=production docker compose run --rm -T --no-deps --entrypoint sh api -ec '
+python -m ruff check --no-cache backend
+python -m ruff format --check --no-cache backend
+python -m pytest -q backend/tests/test_platform.py -k "quotas_and_expiration or global_and_submission_limits"
+'
+scripts/verify-standard
+curl -fsS http://127.0.0.1:8000/api/v1/readiness
+```

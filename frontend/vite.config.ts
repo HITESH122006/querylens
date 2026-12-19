@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
@@ -14,6 +14,29 @@ const { queries, profiles, index, summary, equivalence } = JSON.parse(
     ),
   ).toString(),
 ).cases.D;
+// Include licenses for the entire production dependency tree, even if shaken out.
+function notices() {
+  const root = new URL("./", import.meta.url);
+  const lock = JSON.parse(
+    readFileSync(new URL("package-lock.json", root), "utf8"),
+  );
+  const sections: string[] = [];
+  for (const [path, pkg] of Object.entries<{ dev?: boolean; version: string }>(
+    lock.packages,
+  )) {
+    if (!path || pkg.dev) continue;
+    const dir = new URL(path + "/", root);
+    const files = readdirSync(dir)
+      .filter((name) => /licen[cs]e|notice/i.test(name))
+      .sort();
+    if (!files.length) throw new Error("Review missing license for " + path);
+    sections.push(path.replace(/^node_modules\//, "") + "@" + pkg.version);
+    for (const file of files)
+      sections.push(file, readFileSync(new URL(file, dir), "utf8"));
+  }
+  return sections.join("\n\n");
+}
+
 export default defineConfig({
   define: {
     __JOIN__: JSON.stringify({
@@ -24,8 +47,37 @@ export default defineConfig({
       equivalence,
     }),
   },
-  build: { assetsInlineLimit: 0 },
-  plugins: [react(), tailwindcss()],
+  build: {
+    assetsInlineLimit: 0,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            {
+              name: "diagrams",
+              test: /node_modules\/(@xyflow|d3-drag|d3-zoom|classcat|zustand)\//,
+            },
+          ],
+        },
+      },
+    },
+  },
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "querylens-notices",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "THIRD-PARTY-NOTICES.txt",
+          source: notices(),
+        });
+      },
+    },
+  ],
   server: { host: "127.0.0.1", port: 5173, strictPort: true, proxy },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true, proxy },
   test: { environment: "jsdom", setupFiles: ["./tests/setup.ts"] },

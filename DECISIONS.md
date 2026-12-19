@@ -63,3 +63,9 @@ The local shell, Git and OpenSSL-compatible random generator are host prerequisi
 - Generate report v1 directly from saved evidence. Preserve nulls, planning, profile and paired timing distinctions, authoritative outcomes and partial samples. Standard browser printing avoids adding a PDF service.
 - Pin Nginx in the Compose overlay for a single-host HTTPS rehearsal. Keep PostgreSQL and the worker offline, place FastAPI on an internal network and bind only the gateway to host loopback. The experiment switch defaults off. Existing local experiments are independent of that flag.
 - An actual Compose recreation retained an earlier named history mount despite the rendered tmpfs configuration. The rehearsal removes only the stopped API container before creation. The hosted process verifies its own mount table and refuses unexpected persistent or privileged paths. A configuration rendering alone was insufficient evidence.
+
+## Phase 5A · 19 December 2026
+
+- Preserve the two-reader admission policy. The [local measurements](docs/PERFORMANCE.md) support profile B as the next private test target. Do not infer a public capacity guarantee from cgroup limits.
+- Rotate service logs, bound crash retries and keep public experiments strictly opt-in. A UID mismatch during recreation informed the [restart instructions](docs/OPERATIONS.md).
+- Keep the pinned application set and bundle third-party notices. Compress only static assets and measure initial JS including preloads. See [installer advisories and remaining review](docs/SECURITY.md).
