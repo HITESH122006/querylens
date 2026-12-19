@@ -43,14 +43,18 @@ def summarize(pairs, status):
     return result
 
 
-def run_pairs(connections, queries, count, output):
+def run_pairs(connections, queries, count, output, checkpoint=None):
     for i in range(count):
         pair = [{}, {}]
         output.append(pair)
         for j in (1, 0) if i % 2 else (0, 1):
+            if checkpoint:
+                checkpoint()
             try:
                 # Savepoint isolates a failed trial from subsequent pairs.
                 with connections[j].transaction():
                     pair[j] = explain(connections[j], queries[j], "trial")
             except psycopg.Error as error:
                 pair[j] = {"error": type(error).__name__, "sqlstate": error.sqlstate}
+            if checkpoint:
+                checkpoint()

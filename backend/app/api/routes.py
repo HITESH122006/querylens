@@ -1,17 +1,33 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Request
 
 from feasibility.plan_extractor import explain
 
 from ..core.config import REQUEST_BYTES, RESPONSE_BYTES, VERSION
 from ..db.session import session
-from ..schemas.models import Capabilities, Catalog, Dataset, Error, Health, Readiness
-from ..services.analysis import analyze, validate_query
+from ..schemas.models import (
+    Cancel,
+    Capabilities,
+    Catalog,
+    Dataset,
+    Error,
+    Experiment,
+    Health,
+    Proposals,
+    Query,
+    Readiness,
+    Start,
+)
+from ..services.analysis import analyze, check_policy, profile, validate_query
+from ..services.candidates import propose
+from ..services.experiments import rpc
 
 router = APIRouter(
     prefix="/api/v1",
     responses={
         s: {"model": Error}
-        for s in (400, 403, 404, 408, 413, 415, 422, 429, 500, 503, 504)
+        for s in (400, 403, 404, 408, 409, 413, 415, 422, 429, 500, 503, 504)
     },
 )
 
@@ -86,3 +102,27 @@ def schema(request: Request, dataset_id: str) -> Catalog:
 
 router.post("/queries/validate")(validate_query)
 router.post("/analyses")(analyze)
+
+
+@router.post("/optimization/candidates")
+def candidates(request: Request, query: Query) -> Proposals:
+    check_policy(query.sql)
+    with session(request, query.dataset_id) as (conn, data):
+        analysis = profile(conn, query.sql, data, "actual")
+    return request.app.state.issued.remember(query, propose(query, data, analysis))
+
+
+@router.post("/experiments", status_code=202)
+def start(request: Request, body: Start) -> Experiment:
+    submission = request.app.state.issued.resolve(body.candidate_id)
+    return rpc(submission.model_dump_json().encode())
+
+
+@router.get("/experiments/{experiment_id}")
+def experiment(experiment_id: UUID) -> Experiment:
+    return rpc(f"get {experiment_id}".encode())
+
+
+@router.post("/experiments/{experiment_id}/cancel")
+def cancel(experiment_id: UUID, body: Cancel) -> Experiment:
+    return rpc(f"cancel {experiment_id}".encode())

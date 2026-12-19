@@ -10,8 +10,14 @@ from .provision import admin, exclusive
 
 
 def snapshot():
+    with exclusive():
+        return read_catalog("baseline")
+
+
+def read_catalog(target):
+    """Caller holds the provisioning lock."""
     tables = []
-    with exclusive(), admin("baseline") as conn, conn.transaction():
+    with admin(target) as conn, conn.transaction():
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         with conn.cursor(row_factory=dict_row) as cur:
             for name in TABLES:

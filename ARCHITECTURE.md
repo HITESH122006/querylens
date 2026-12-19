@@ -1,6 +1,6 @@
 # Laboratory architecture
 
-## Isolation
+## Phase 0 isolation
 
 Compose creates one PostgreSQL 17 cluster and two on-demand Python service configurations. Those three configurations use network mode none. A named Unix socket volume is shared read-only with clients. The database publishes no ports and accepts no external DSNs. The database is capped at 2 CPUs, 2 GiB memory, 256 MiB shared memory and 100 processes. Each Python container has 1 CPU, 768 MiB, 64 processes and a 64 MiB temporary filesystem. The Docker data volume has no hard disk quota. Monitor free space and remove disposable volumes when finished.
 
@@ -32,3 +32,19 @@ The TypeScript browser client uses a fixed loopback URL. Only the API joins a de
 4. The UI loads local Monaco assets, starts with a real estimate and invalidates results when SQL changes. React Flow assigns one lane per leaf and centers each parent over its children. It uses the normalizer's path IDs, including unrecognized operators. Results remain in memory. The inspector displays per-loop values and inclusive counters without combining levels.
 
 The application trusts the local Docker host, its operators and the synthetic catalog. Origin and host filters limit browser access. Local programs can still call the API. There is no authentication or multi-user isolation. The dedicated API bridge does not provide an outbound firewall. Never expose the ports through tunnels or public bindings.
+
+## Phase 2 trust boundary
+
+The API remains an unprivileged reader. A separate local worker runs with network mode none, a read-only root and the existing lab secrets. Only this worker and offline tools have provisioning authority. A private Docker volume contains a Unix socket and an admission lock. The API mounts it read-only. There is no TCP worker listener, Docker socket, client-selected DSN, executable payload, file path or DDL interface. Both processes use the same non-root UID. The worker accepts bounded JSON start, status and cancel messages. Treat every message as untrusted.
+
+The API derives proposals from a restricted actual analysis. Only issued IDs can be submitted. The worker receives the original query and identifier, validates policy and independently reconstructs eligibility using a fresh baseline catalog and reader profile. It holds the Phase 0 advisory lock, compares actual manifests and schemas, clones only candidate from source and calls the closed Phase 0 identifier builder. Candidate catalog reads are fresh after DDL. Baseline is never recreated by this workflow. Only lens executes user SELECTs. No candidate catalog is published as baseline. Refresh the baseline export with scripts/api after offline maintenance.
+
+A shared file lock covers ordinary API database sessions. The worker takes it exclusively during preparation, measurements, verification and cleanup. Status and cancellation remain available. A single worker owns a bounded in-memory queue and recent results. Cancellation interrupts tracked PostgreSQL sessions. Cleanup runs separately from cancellation. Startup under the advisory lock removes an orphaned disposable candidate and recreates a clean clone for Phase 0 compatibility. A worker restart loses job state. Stop both services before using offline tools. The trusted host and local callers remain within the single-user lab boundary.
+
+### Job ownership and recovery
+
+The worker binds a mode-restricted Unix stream socket using umask 077 in a dedicated volume. Only the worker can create files there. The API and worker share the invoking numeric UID. The single consumer uses the private admission file with flock and the cluster advisory lock. Existing sessions finish before preparation. New database requests fail fast until the lock is released. Uvicorn health probes use process health to avoid injecting SQL into trials. Readiness still checks PostgreSQL.
+
+The worker validates against a live catalog, the versioned standard or small manifest and a freshly cloned candidate. Ordered table checksums and index definitions cover the baseline before and after completed runs. The candidate catalog is reread after index creation. A watchdog uses Psycopg cancellation on registered connections, including provisioning connections. Trial checkpoints stop further dispatch. The 300 s deadline starts at submission. Cleanup runs outside the cancellation scope and can add time to the final response. A cleanup failure is explicit. Restart the worker once the database is healthy to restore the disposable clone. The stored baseline export is unchanged by candidate operations.
+
+The API keeps 128 recently issued IDs. The worker retains 16 completed jobs, one active job and two waiting requests in memory. API restarts invalidate issued IDs. Worker restarts forget jobs and restore the candidate under lock. There is no cross-restart resumption or history. The normal API has no worker code, provisioning module, admin secret, writable result volume or daemon socket. Offline administration must remain separate from the running experiment service.

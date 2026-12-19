@@ -17,3 +17,10 @@
 3. Added the React workbench, live schema explorer, examples, local Monaco worker, recursive plan layout and frontend tests in 60a57dd. Browser testing caught a tree that stayed off-center after a viewport change. Added refitting and confirmed the full tree at 390 pixels.
 4. Ran the API as the invoking numeric user, verified cancellation with an ASGI disconnect and a real PostgreSQL statement, tested stale catalogs, response sizes and browser-visible capacity errors and extended CI in 5a3f0b6. Verified the baseline against the stored standard manifest including all hashes and indexes.
 5. Confirmed validation, actual execution, node inspection, SCAN01, foreign-key navigation, missing-column feedback, timeout and recovery in a browser. See [testing](TESTING.md) for counts and [handoff](HANDOFF.md) for the local decision. No Phase 1 push, merge or Phase 2 work was performed.
+
+## Phase 2 · 19 December 2026
+
+1. Verified Phase 1 b6ae0da merged to develop at 07f628f. GitHub reported successful [PR #2](https://github.com/HITESH122006/querylens/actions/runs/50452625093) and [merge](https://github.com/HITESH122006/querylens/actions/runs/50452796836) runs. Started on the clean requested branch. Reused the initialized standard volume.
+2. Documented the worker boundary before changing Compose. Reused the original algorithms and added candidate approval, fresh catalog and digest checks, private coordination, lifecycle, interruption and recovery tests in 97f233b.
+3. Saved [HTTP and test evidence](experiments/results/phase2/) in d724f7d. A and C improved, B was inconclusive and the faster wrong-year substitution failed equivalence. Kept interrupt evidence separately.
+4. Connected candidate review, polling, cancellation, plan inspection and trial tables in 0a98fcc. Verified a complete run in the built browser preview. Confirmed real worker restart recovery with a leftover candidate index. Added a deterministic evidence audit to CI. See [testing](TESTING.md) for the full local verification.

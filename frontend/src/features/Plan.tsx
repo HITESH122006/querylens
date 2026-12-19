@@ -179,7 +179,13 @@ function FitOnResize() {
   }, [width, height, fitView]);
   return null;
 }
-export function Plan({ result }: { result: Analysis }) {
+export function Plan({
+  result,
+  review,
+}: {
+  result: Analysis;
+  review?: (rule: string) => void;
+}) {
   const { root, execution_ms, planning_ms } = result.normalized;
   const graph = useMemo(() => layout(root), [root]);
   const [selected, select] = useState(root);
@@ -300,6 +306,14 @@ export function Plan({ result }: { result: Analysis }) {
                 >
                   Inspect node
                 </button>
+                {review && ["SCAN01", "BROAD01"].includes(f.rule) && (
+                  <button
+                    className="primary ml-2"
+                    onClick={() => review(f.rule)}
+                  >
+                    Review in Optimization Lab
+                  </button>
+                )}
               </article>
             ))
           )}

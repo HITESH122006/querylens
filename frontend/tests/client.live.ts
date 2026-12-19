@@ -15,3 +15,21 @@ it("discovers, validates, estimates and executes through the real loopback API",
   expect(result.normalized.execution_ms).toBeGreaterThanOrEqual(0);
   expect(result.recommendations.map((f) => f.rule)).toContain("SCAN01");
 });
+it("polls a real DATE rewrite through completion", async () => {
+  const signal = AbortSignal.timeout(30000);
+  const { candidates } = await api.candidates(
+    "standard",
+    "SELECT id, created_on FROM orders WHERE EXTRACT(YEAR FROM created_on) = 2023",
+    signal,
+  );
+  expect(candidates[0].rule).toBe("DATE01");
+  let job = await api.start(candidates[0].candidate_id);
+  while (!job.completed_at) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    job = await api.experiment(job.experiment_id, signal);
+  }
+  expect(job.status).toBe("completed");
+  expect(job.results?.pairs).toHaveLength(20);
+  expect(job.results?.equivalence?.same_snapshot_except_all).toBe(true);
+  expect(job.results?.cleanup_verified).toBe(true);
+}, 35000);

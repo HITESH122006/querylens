@@ -44,6 +44,39 @@ services:
   tools:
     <<: *python
     secrets: [admin, reader]
+  worker:
+    image: querylens-worker:local
+    build: {context: ., target: analysis}
+    user: "${QUERYLENS_UID:-1000}"
+    command: ["-m", "backend.worker.server"]
+    network_mode: none
+    restart: on-failure
+    secrets: [admin, reader]
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp:size=64m]
+    cpus: 1
+    mem_limit: 768m
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.connect('/coord/worker.sock'); s.sendall(b'get 00000000-0000-0000-0000-000000000000\\n'); assert b'unknown_experiment' in s.recv(1024)"]
+      interval: 30s
+      start_interval: 1s
+      start_period: 10s
+      timeout: 5s
+    volumes:
+      - sockets:/var/run/postgresql:ro
+      - coordination:/coord
+      - ./backend:/lab/backend:ro
+      - ./experiments/results/standard.json:/manifests/standard.json:ro
+      - ./experiments/results/small.json:/manifests/small.json:ro
+      - ./feasibility:/lab/feasibility:ro
+      - ./experiments/definitions:/lab/experiments/definitions:ro
+      - ./pyproject.toml:/lab/pyproject.toml:ro
   api:
     image: querylens-analysis:local
     user: "${QUERYLENS_UID:-1000}"
@@ -52,7 +85,7 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     networks: [api]
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/readiness', timeout=4)"]
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
       interval: 30s
       start_interval: 2s
       start_period: 10s
@@ -60,6 +93,8 @@ services:
       retries: 3
     secrets: [reader]
     depends_on:
+      worker:
+        condition: service_healthy
       db:
         condition: service_healthy
     environment:
@@ -74,7 +109,11 @@ services:
     security_opt: ["no-new-privileges:true"]
     volumes:
       - sockets:/var/run/postgresql:ro
-      - ./backend:/lab/backend:ro
+      - coordination:/coord:ro
+      - ./backend/app:/lab/backend/app:ro
+      - ./backend/tests:/lab/backend/tests:ro
+      - ./backend/__init__.py:/lab/backend/__init__.py:ro
+      - ./feasibility/index_registry.py:/lab/feasibility/index_registry.py:ro
       - ./.lab/catalog:/catalog:ro
       - ./pyproject.toml:/lab/pyproject.toml:ro
       - ./feasibility/__init__.py:/lab/feasibility/__init__.py:ro
@@ -94,6 +133,7 @@ secrets:
 volumes:
   data:
   sockets:
+  coordination:
 networks:
   api:
     driver: bridge

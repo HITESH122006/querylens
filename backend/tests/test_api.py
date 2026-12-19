@@ -37,7 +37,7 @@ def test_status(client):
         "analysis": True,
     }
     assert client.get(BASE + "/capabilities").json()["limits"]["concurrent"] == 1
-    assert len(client.get("/openapi.json").json()["paths"]) == 7
+    assert len(client.get("/openapi.json").json()["paths"]) == 11
     assert not Path("/run/secrets/admin").exists()
     assert not Path("/lab/feasibility/provision.py").exists()
 

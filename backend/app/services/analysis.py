@@ -8,7 +8,7 @@ from feasibility.sql_validation import Unsupported, validate
 
 from ..core.errors import Failure, database_error
 from ..db.session import session
-from ..schemas.models import Analysis, AnalysisRequest, Query, Validation
+from ..schemas.models import Analysis, AnalysisRequest, Catalog, Mode, Query, Validation
 
 
 def check_policy(sql: str) -> None:
@@ -52,9 +52,12 @@ def validate_query(request: Request, query: Query) -> Validation:
 
 def analyze(request: Request, query: AnalysisRequest) -> Analysis:
     check_policy(query.sql)
-    mode = "profile" if query.mode == "actual" else "estimated"
     with session(request, query.dataset_id) as (conn, data):
-        raw = explain(conn, query.sql, mode)
+        return profile(conn, query.sql, data, query.mode)
+
+
+def profile(conn: psycopg.Connection, sql: str, data: Catalog, mode: Mode) -> Analysis:
+    raw = explain(conn, sql, "profile" if mode == "actual" else "estimated")
     plan = normalize(raw)
     indexes = {
         t.name: [i.keys for i in t.indexes if i.plain_btree and i.keys]
@@ -63,10 +66,10 @@ def analyze(request: Request, query: AnalysisRequest) -> Analysis:
     return Analysis.model_validate(
         {
             "dataset_id": data.dataset_id,
-            "mode": query.mode,
+            "mode": mode,
             "raw": raw,
             "normalized": plan,
             "operations": operations(plan),
-            "recommendations": recommend(query.sql, plan, indexes),
+            "recommendations": recommend(sql, plan, indexes),
         }
     )

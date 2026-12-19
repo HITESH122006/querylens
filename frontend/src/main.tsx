@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
+  useNavigate,
   NavLink,
   Route,
   Routes,
@@ -24,6 +25,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { useResource } from "./hooks/useResource";
 import { api } from "./api/client";
+import { Lab, type Selection } from "./pages/Lab";
 import { Workbench } from "./pages/Workbench";
 import { Schema, Overview } from "./pages/Catalog";
 import "./style.css";
@@ -39,6 +41,8 @@ const pages = [
 ];
 function App() {
   const { data, error, retry } = useResource(api.datasets);
+  const navigate = useNavigate();
+  const [selection, choose] = useState<Selection>();
   const [id, select] = useState("");
   const active = data?.find((d) => d.id === id) ?? data?.[0];
   return (
@@ -74,7 +78,7 @@ function App() {
             <NavLink to={path} key={path}>
               <Icon />
               {name}
-              {i >= 3 && <small>Soon</small>}
+              {i >= 4 && <small>Soon</small>}
             </NavLink>
           ))}
         </nav>
@@ -119,10 +123,20 @@ function App() {
                     id={active.id}
                     datasets={data}
                     select={select}
+                    review={(sql, rule) => {
+                      choose({ sql, rule });
+                      navigate("/lab");
+                    }}
                   />
                 }
               />
-              {pages.slice(3).map(({ name, path, icon: Icon }) => (
+              <Route
+                path="/lab"
+                element={
+                  <Lab id={active.id} selection={selection} choose={choose} />
+                }
+              />
+              {pages.slice(4).map(({ name, path, icon: Icon }) => (
                 <Route
                   key={path}
                   path={path}

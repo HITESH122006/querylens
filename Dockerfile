@@ -8,3 +8,4 @@ ENTRYPOINT ["python"]
 FROM lab AS analysis
 COPY backend/requirements.lock backend/requirements.lock
 RUN pip install --no-cache-dir --disable-pip-version-check -r backend/requirements.lock && pip check
+RUN mkdir /coord && chmod 1777 /coord

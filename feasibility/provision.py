@@ -5,21 +5,17 @@ from time import perf_counter
 import psycopg
 from psycopg import sql
 
-from .database import SOCKET, TARGETS
-
-INDEXES = {
-    ("orders", ("customer_id",)), ("orders", ("status",)),
-    ("orders", ("amount", "id")), ("order_items", ("order_id",)),
-}
+from .database import SOCKET, TARGETS, track
+from .index_registry import INDEXES
 
 
 def admin(target="postgres"):
     if target not in (*TARGETS, "postgres", "source"):
         raise ValueError(target)
-    return psycopg.connect(host=SOCKET, user="postgres", dbname=target,
+    return track(psycopg.connect(host=SOCKET, user="postgres", dbname=target,
                            password=Path("/run/secrets/admin").read_text().strip(),
                            autocommit=True, connect_timeout=3,
-                           options="-c statement_timeout=60000 -c lock_timeout=1000")
+                           options="-c statement_timeout=60000 -c lock_timeout=1000"))
 
 
 def exclusive():

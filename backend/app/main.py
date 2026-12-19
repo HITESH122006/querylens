@@ -8,11 +8,13 @@ from .api.routes import router
 from .core.boundary import Boundary
 from .core.config import VERSION, Settings
 from .core.errors import install_errors
+from .services.experiments import Issued
 
 
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="QueryLens", version=VERSION, docs_url=None, redoc_url=None)
     app.state.settings = settings
+    app.state.issued = Issued()
     install_errors(app)
     app.include_router(router)
     app.add_middleware(Boundary, settings=settings)
