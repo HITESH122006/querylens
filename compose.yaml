@@ -31,7 +31,7 @@ services:
       POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --locale=C --encoding=UTF8
     command: [postgres, -c, "listen_addresses=", -c, shared_buffers=256MB,
               -c, max_connections=20, -c, maintenance_work_mem=64MB,
-              -c, temp_file_limit=64MB, -c, jit=off]
+              -c, temp_file_limit=64MB]
     secrets: [admin]
     volumes:
       - data:/var/lib/postgresql/data
