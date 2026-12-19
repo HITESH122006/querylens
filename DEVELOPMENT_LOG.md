@@ -9,3 +9,11 @@
 5. An audit identified a false cardinality warning for F because LIMIT stopped child execution early. Excluded limited queries from that heuristic, tightened LEFT JOIN checks and collection guards, added tests, CI and a saved-plan audit. No recorded measurement was edited and no performance threshold changed.
 6. Ran scripts/check.sh with another independent rebuild, followed by scripts/experiments.sh verified. All 191 tests passed. Recomputed both batches from the raw plans. B moved from small slowdowns to small speedups, and E varied in direction. Both remained inconclusive. See 10a7f86 and the [benchmark record](BENCHMARKS.md).
 7. Completed repository documentation and local gate review. No remote branch, deployment, merge or production feature was created.
+
+## Phase 1 · 19 December 2026
+
+1. Verified the clean feature/phase-1-query-analysis branch already started from 8839011, the develop merge of [PR #1](https://github.com/HITESH122006/querylens/pull/1). GitHub reported successful Phase 0 feature push, pull request and merge runs. Reused the standard volume and audited both saved batches. No dataset rebuild or new performance trials.
+2. Added the trusted PostgreSQL catalog export, read-only API container, seven Pydantic routes and shared analysis path in b208344. Docker Desktop did not forward the port from an internal bridge. A dedicated API bridge with loopback publication fixed connectivity. Verified the DB stayed socket-only.
+3. Added the React workbench, live schema explorer, examples, local Monaco worker, recursive plan layout and frontend tests in 60a57dd. Browser testing caught a tree that stayed off-center after a viewport change. Added refitting and confirmed the full tree at 390 pixels.
+4. Ran the API as the invoking numeric user, verified cancellation with an ASGI disconnect and a real PostgreSQL statement, tested stale catalogs, response sizes and browser-visible capacity errors and extended CI in 5a3f0b6. Verified the baseline against the stored standard manifest including all hashes and indexes.
+5. Confirmed validation, actual execution, node inspection, SCAN01, foreign-key navigation, missing-column feedback, timeout and recovery in a browser. See [testing](TESTING.md) for counts and [handoff](HANDOFF.md) for the local decision. No Phase 1 push, merge or Phase 2 work was performed.

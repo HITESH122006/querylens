@@ -1,4 +1,31 @@
-# QueryLens Phase 0 handoff
+# QueryLens handoff
+
+## Phase 1 acceptance · 19 December 2026
+
+**GO for Phase 2 planning after review.** All 16 local criteria passed. The branch is `feature/phase-1-query-analysis` based on `develop` at 8839011. Phase 0 at 7591f5e was already merged via [PR #1](https://github.com/HITESH122006/querylens/pull/1). The Phase 0 hosted feature, PR and merge runs succeeded. The Phase 1 commits are local. Verify the extended hosted workflow and obtain approval before merging. Phase 2 has not started.
+
+| Gate | Local result | Evidence |
+|---|---|---|
+| P1-01 | PASS | 191 original tests and both saved-evidence audits passed. |
+| P1-02 | PASS | Uvicorn, loopback health and real reader readiness succeeded. |
+| P1-03 | PASS | Seven OpenAPI paths exercised in [API tests](backend/tests/test_api.py). |
+| P1-04 | PASS | Policy rejects prohibited SQL before opening a session. PostgreSQL rejects missing columns. |
+| P1-05 | PASS | Estimated and actual PostgreSQL JSON returned through the HTTP client. |
+| P1-06 | PASS | Startup export read five baseline tables and 415,025 rows. Browser verified types, FK and index definitions. |
+| P1-07 | PASS | Real profiles emitted SCAN01, DUP01, BROAD01 and CARD01 with evidence and unverified status. |
+| P1-08 | PASS | Browser and [live client](frontend/tests/client.live.ts) submitted SQL and displayed or inspected results. |
+| P1-09 | PASS | Raw child order and parent IDs checked recursively. Browser showed five nodes and four edges for Order details. |
+| P1-10 | PASS | Browser showed 24 estimated and 27 actual root rows. Dashes represent missing metrics. |
+| P1-11 | PASS | Real five-second timeout, disconnect and recovery. Simulated unavailability and semantic errors tested. |
+| P1-12 | PASS | Database network mode none, no TCP listener, restricted reader, no API admin mount. Baseline matched the saved manifest. |
+| P1-13 | PASS | 28 backend, seven frontend and one live client test passed. |
+| P1-14 | PASS | ESLint, TypeScript, Vite, Ruff and mypy passed. Built preview exercised in browser. |
+| P1-15 | PASS | Private lab files, generated metadata, dependency directory and build output excluded from Git. |
+| P1-16 | PASS | [Startup](README.md), [contract](docs/API.md), [security boundary](ARCHITECTURE.md) and [verification](TESTING.md) updated. |
+
+Only one synthetic scale is active. Catalog metadata is refreshed by `scripts/api`. Use the standard volume for acceptance. The opening query estimates automatically. There is no persistent history, public execution, live schema watcher, automatic rewrite, index API or optimization orchestration. Treat measured times as observations from one local profile. The frozen performance evidence remains in [BENCHMARKS.md](BENCHMARKS.md).
+
+## Historical Phase 0 checkpoint before push
 
 **GO for production development after explicit approval.** Phase 0 is complete locally. No Phase 1 code has been started. This decision does not establish production readiness or safety for public SQL execution.
 
@@ -34,4 +61,4 @@ All statuses refer to observed local runs on 19 December 2026. The [results dire
 
 ## Remaining risks and next action
 
-A single local machine, shared caches, synthetic data and one PostgreSQL version constrain transferability. No cold-cache, write-throughput or universal equivalence claims are justified. The SQL allowlist is intentionally small. SQLGlot is not a security boundary. No untrusted client should ever have access to the trusted Python coordinator or its secrets. Preserve separate processes when introducing the API. Profile artifacts retain SQL and row counts and are safe here only because the inputs are synthetic. The first approved follow-up is the small analysis path in [ROADMAP.md](ROADMAP.md). Wait for explicit approval.
+A single local machine, shared caches, synthetic data and one PostgreSQL version constrain transferability. No cold-cache, write-throughput or universal equivalence claims are justified. The SQL allowlist is intentionally small. SQLGlot is not a security boundary. No untrusted client should ever have access to the trusted Python coordinator or its secrets. Preserve separate processes when introducing the API. Profile artifacts retain SQL and row counts and are safe here only because the inputs are synthetic. The Phase 1 implementation preserves that separation.

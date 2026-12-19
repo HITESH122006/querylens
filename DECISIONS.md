@@ -30,3 +30,11 @@ Runtime and test versions were read from the actual images and installed Python 
 | Docker CLI and Compose | 29.10.1 and v5.8.1 locally | Apache-2.0, Docker Desktop has separate terms |
 
 The local shell, Git and OpenSSL-compatible random generator are host prerequisites. No third-party dataset, hosted service or model is used.
+
+## Phase 1 decisions · 19 December 2026
+
+- Keep the original images, lockfile and Phase 0 modules. A second Docker build target installs [the backend lockfile](backend/requirements.lock), which includes the Phase 0 pins. The original CLI still uses the lab target. FastAPI, Pydantic, Uvicorn, Ruff, mypy and HTTP test dependencies are isolated from it.
+- Export metadata under the trusted lab lock at startup. A read-only snapshot avoids giving catalog access or an administrator path to the API. This fits the fixed baseline. Same-scale changes by trusted operators require a refresh.
+- Use a non-root API container and loopback-only publication on a dedicated Docker bridge. Docker Desktop did not publish the port on an internal-only bridge. The DB, trusted tools and Phase 0 reader remain in network mode none. Use one worker and a bounded admission count within the existing four-login limit.
+- Keep SQL and plans in memory. Run an estimate on the initial example and require an explicit Run actual action for profiling. Each plan uses the original statement. Keep the DATE rewrite in the experiment harness.
+- Use React, React Router, Vite, TypeScript, Tailwind CSS, Monaco, React Flow and Vitest with [exact direct versions](frontend/package.json) and [locked transitives](frontend/package-lock.json). Bundle the PostgreSQL grammar, worker and fonts locally. Override Monaco's DOMPurify dependency to 3.5.1 after npm audit flagged its bundled dependency version. The existing licensing table above covers Phase 0 only.

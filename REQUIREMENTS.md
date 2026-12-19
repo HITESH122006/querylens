@@ -20,4 +20,10 @@ The single rewrite targets a whole WHERE equality on EXTRACT(YEAR FROM created_o
 
 The lab runs one benchmark session at a time. The [protocol](experiments/definitions/protocol.json) governs the paired trials. Queries have a 5 s statement timeout and a 500 ms lock timeout. Results must fit 100,000 rows and 16 MiB of typed wire payload per variant. Performance evidence must come from local standard data. Shared CI checks correctness only.
 
-Production work remains subject to explicit approval. Future scope includes SQL editing, schema exploration, interactive plans, evidence-backed recommendations, benchmark reports, SQLite history and a recorded portfolio demo. No general database connectivity or AI services are in this phase.
+## Phase 1 · local analysis
+
+The API exposes the active standard or small shop baseline. The browser cannot choose a connection, candidate clone, role, SQL rewrite or DDL. Its workflow covers dataset discovery, SQL editing, validation, estimated or actual analysis, inspection of every plan node and unverified findings. Overview explains the subset and budgets. Schema Explorer shows catalog columns, types, keys, indexes, rows and statistics. Optimization Lab, History and Reports remain labeled as deferred.
+
+[The versioned contract](docs/API.md) defines seven routes. Validation distinguishes unsupported policy, SQL errors and successful PostgreSQL checks. A plan request passes the same unmodified SQL through policy and PostgreSQL. Estimates carry no invented measurements. Actual analysis measures PostgreSQL execution separately from planning and API latency. Recommendations have no automatic effect. The DATE candidate and bounded comparison still belong solely to the trusted experiments.
+
+The HTTP request and response budgets are 16 KiB and 1 MiB. The existing 100,000-row and 16 MiB comparison budgets apply to experiments. Analysis returns plans only. The API defaults to two simultaneous database requests and rejects excess work. No history, authentication, external targets, public service, benchmark orchestration, index changes, AI or report export are included. See the [handoff](HANDOFF.md) for acceptance evidence.

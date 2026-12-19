@@ -1,10 +1,43 @@
 # QueryLens
 
-Phase 0 establishes the feasibility of a local PostgreSQL query analysis and benchmarking lab. It contains Python experiments, synthetic data and recorded ARM64 measurements. There is no web service, hosted SQL execution or frontend.
+QueryLens is a local PostgreSQL 17 laboratory for exploring how the planner estimates a query and what happens when PostgreSQL runs it. The workbench connects to a synthetic shop through a restricted FastAPI reader. The [Phase 0 experiments](BENCHMARKS.md) remain independently reproducible.
 
-## Run locally
+## Open the workbench
 
-Use Docker with Compose v2 or newer, a POSIX shell and OpenSSL. The pinned containers supply Python, PostgreSQL and all Python packages. Start Docker Desktop and run from the repository root.
+Use Docker Desktop with Compose supporting healthcheck start_interval, a POSIX shell, OpenSSL and Node.js with npm. The tested Node version is 26.13.1 in [frontend/.nvmrc](frontend/.nvmrc). Run from the repository root. The first build and installation need registry access.
+
+On a **new, empty lab only**, initialize standard data once. The generator replaces the lab databases. Skip this block when resuming with an initialized volume.
+
+```sh
+scripts/setup.sh
+scripts/lab -m feasibility.datasets.generator standard
+```
+
+For normal startup, including the existing Phase 0 volume, run
+
+```sh
+scripts/api
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open [Query Workbench](http://127.0.0.1:5173/workbench). The default join requests a real estimate. Select **Validate** to check SQL and **Run actual** to execute it under EXPLAIN ANALYZE. Select an operator to inspect its estimates and measurements. Try **Selective scan** and run actual analysis to inspect SCAN01 on standard data. [Schema Explorer](http://127.0.0.1:5173/schema) shows the catalog captured at startup. Only the active scale appears in the selector.
+
+Check [readiness](http://127.0.0.1:8000/api/v1/readiness), the [API guide](docs/API.md) or [local OpenAPI schema](http://127.0.0.1:8000/openapi.json). Stop Vite with Ctrl+C, then run `docker compose stop api db`. This preserves data. Restart with `scripts/api` and `npm --prefix frontend run dev` when packages are already installed.
+
+For a local preview with the production origin policy, stop the dev server and run
+
+```sh
+QUERYLENS_ENV=production scripts/api
+npm --prefix frontend run build
+npm --prefix frontend run preview
+```
+
+Open [the built workbench](http://127.0.0.1:4173/workbench). The preview is for local use only. Return to the development origin policy with `scripts/api` in a shell without a production override. See [testing](TESTING.md) for all quality checks.
+
+## Phase 0 reproduction
+
+Stop the API before rebuilding or benchmarking. These commands are optional and replace the private data. Choose an unused session prefix.
 
 ```sh
 scripts/check.sh
@@ -21,7 +54,7 @@ scripts/setup.sh
 scripts/lab -m feasibility.audit verified
 ```
 
-Stop with `docker compose stop db`. To delete only this project's disposable lab volumes and containers use `docker compose down --volumes`. The next check recreates them. Credentials in `.lab/` stay local. No ports, remote data sources, API keys or host Python changes are required.
+Stop with `docker compose stop db`. To delete only this project's disposable lab volumes and containers use `docker compose down --volumes`. The next check recreates them. Credentials in `.lab/` stay local. The DB and Phase 0 tools publish no ports. They require no remote data sources, API keys or host Python changes.
 
 ## Guide
 
