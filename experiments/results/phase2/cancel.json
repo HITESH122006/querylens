@@ -1,0 +1,441 @@
+{
+  "query": {
+    "dataset_id": "standard",
+    "sql": "SELECT id FROM orders WHERE status = 'paid'"
+  },
+  "proposal": {
+    "candidate_id": "5a193f5a2f672713c21f694b526a7795fbbd9b09777c16a186fe485d553059ed",
+    "query_fingerprint": "c159ce79289e287673668ef43dcfc892643e1e143ba5da72b8e2409d546ca9dd",
+    "dataset_id": "standard",
+    "dataset_version": 1,
+    "schema_fingerprint": "ad09005d23a38e0c27b7d3bf39d8627894ee2446b4b44c8e33c924def22dab4c",
+    "rule": "BROAD01",
+    "kind": "btree",
+    "relation": "orders",
+    "columns": [
+      "status"
+    ],
+    "index_method": "btree",
+    "rewritten_sql": null,
+    "preconditions": "Representative filter value",
+    "evidence": {
+      "Relation Name": "orders",
+      "Filter": "(status = 'paid'::text)",
+      "Plan Rows": 88100,
+      "Actual Rows": 88000,
+      "Actual Loops": 1,
+      "Rows Removed by Filter": 12000
+    },
+    "tradeoff": "An unused index still costs storage and writes.",
+    "limitations": "Other values or covering indexes can behave differently.",
+    "validation": "eligible"
+  },
+  "observed": [
+    [
+      "queued",
+      0
+    ],
+    [
+      "preparing",
+      0
+    ],
+    [
+      "verifying",
+      0
+    ],
+    [
+      "warming_up",
+      0
+    ],
+    [
+      "benchmarking",
+      0
+    ],
+    [
+      "benchmarking",
+      1
+    ],
+    [
+      "cancelled",
+      1
+    ]
+  ],
+  "job": {
+    "experiment_id": "36661050-12c1-4b7a-86cd-a1a23f79908d",
+    "candidate_id": "5a193f5a2f672713c21f694b526a7795fbbd9b09777c16a186fe485d553059ed",
+    "status": "cancelled",
+    "measured_trials": 1,
+    "total_trials": 40,
+    "created_at": "2026-12-19T06:18:06.913957+00:00",
+    "completed_at": "2026-12-19T06:18:07.725258+00:00",
+    "cancel_requested": true,
+    "error": null,
+    "results": {
+      "outcome": "inconclusive",
+      "explanation": "Experiment interrupted before a verdict.",
+      "summary": null,
+      "equivalence": {
+        "status": "equivalent_on_dataset",
+        "reason": null,
+        "rows": [
+          88000,
+          88000
+        ],
+        "bytes": [
+          958224,
+          958224
+        ],
+        "ordered": false,
+        "types": [
+          23
+        ],
+        "same_snapshot_except_all": null,
+        "wall_ms": 135.36583299992344
+      },
+      "index": {
+        "ddl": "CREATE INDEX lens_trial ON shop.\"orders\" (\"status\")",
+        "build_ms": 21.9238330000735,
+        "bytes": 712704
+      },
+      "profiles": [
+        {
+          "dataset_id": "standard",
+          "source": "PostgreSQL",
+          "mode": "actual",
+          "raw": {
+            "Plan": {
+              "Node Type": "Seq Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "orders",
+              "Alias": "orders",
+              "Startup Cost": 0.0,
+              "Total Cost": 1985.0,
+              "Plan Rows": 88100,
+              "Plan Width": 4,
+              "Actual Startup Time": 0.002,
+              "Actual Total Time": 4.494,
+              "Actual Rows": 88000,
+              "Actual Loops": 1,
+              "Filter": "(status = 'paid'::text)",
+              "Rows Removed by Filter": 12000,
+              "Shared Hit Blocks": 735,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 80,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.067,
+            "Triggers": [],
+            "Execution Time": 6.078
+          },
+          "normalized": {
+            "planning_ms": 0.067,
+            "execution_ms": 6.078,
+            "root": {
+              "id": "0",
+              "parent": null,
+              "children": [],
+              "Node Type": "Seq Scan",
+              "Relation Name": "orders",
+              "Total Cost": 1985.0,
+              "Plan Rows": 88100.0,
+              "Actual Rows": 88000.0,
+              "Actual Loops": 1,
+              "Actual Total Time": 4.494,
+              "Shared Hit Blocks": 735,
+              "Shared Read Blocks": 0,
+              "Parent Relationship": null,
+              "Index Name": null,
+              "Startup Cost": 0.0,
+              "Actual Startup Time": 0.002,
+              "Rows Removed by Filter": 12000,
+              "Rows Removed by Join Filter": null,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Filter": "(status = 'paid'::text)",
+              "Hash Cond": null,
+              "Merge Cond": null,
+              "Join Filter": null,
+              "Index Cond": null,
+              "Recheck Cond": null,
+              "Sort Key": null,
+              "Strategy": null,
+              "Parallel Aware": false,
+              "Workers Planned": null,
+              "Workers Launched": null
+            }
+          },
+          "operations": [
+            "Seq Scan"
+          ],
+          "recommendations": [
+            {
+              "rule": "BROAD01",
+              "node": "0",
+              "evidence": {
+                "Relation Name": "orders",
+                "Filter": "(status = 'paid'::text)",
+                "Plan Rows": 88100,
+                "Actual Rows": 88000,
+                "Actual Loops": 1,
+                "Rows Removed by Filter": 12000
+              },
+              "explanation": "At least half of examined rows qualify.",
+              "action": "Retain the scan as a control.",
+              "preconditions": "Representative filter value",
+              "limitations": "Other values or covering indexes can behave differently.",
+              "tradeoff": "An unused index still costs storage and writes.",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "dataset_id": "standard",
+          "source": "PostgreSQL",
+          "mode": "actual",
+          "raw": {
+            "Plan": {
+              "Node Type": "Seq Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "orders",
+              "Alias": "orders",
+              "Startup Cost": 0.0,
+              "Total Cost": 1985.0,
+              "Plan Rows": 88100,
+              "Plan Width": 4,
+              "Actual Startup Time": 0.003,
+              "Actual Total Time": 4.05,
+              "Actual Rows": 88000,
+              "Actual Loops": 1,
+              "Filter": "(status = 'paid'::text)",
+              "Rows Removed by Filter": 12000,
+              "Shared Hit Blocks": 735,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 101,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.089,
+            "Triggers": [],
+            "Execution Time": 5.615
+          },
+          "normalized": {
+            "planning_ms": 0.089,
+            "execution_ms": 5.615,
+            "root": {
+              "id": "0",
+              "parent": null,
+              "children": [],
+              "Node Type": "Seq Scan",
+              "Relation Name": "orders",
+              "Total Cost": 1985.0,
+              "Plan Rows": 88100.0,
+              "Actual Rows": 88000.0,
+              "Actual Loops": 1,
+              "Actual Total Time": 4.05,
+              "Shared Hit Blocks": 735,
+              "Shared Read Blocks": 0,
+              "Parent Relationship": null,
+              "Index Name": null,
+              "Startup Cost": 0.0,
+              "Actual Startup Time": 0.003,
+              "Rows Removed by Filter": 12000,
+              "Rows Removed by Join Filter": null,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Filter": "(status = 'paid'::text)",
+              "Hash Cond": null,
+              "Merge Cond": null,
+              "Join Filter": null,
+              "Index Cond": null,
+              "Recheck Cond": null,
+              "Sort Key": null,
+              "Strategy": null,
+              "Parallel Aware": false,
+              "Workers Planned": null,
+              "Workers Launched": null
+            }
+          },
+          "operations": [
+            "Seq Scan"
+          ],
+          "recommendations": [
+            {
+              "rule": "DUP01",
+              "node": "0",
+              "evidence": {
+                "Relation Name": "orders",
+                "Filter": "(status = 'paid'::text)",
+                "Plan Rows": 88100,
+                "Actual Rows": 88000,
+                "Actual Loops": 1,
+                "Rows Removed by Filter": 12000,
+                "index_keys": [
+                  [
+                    "status"
+                  ]
+                ]
+              },
+              "explanation": "Existing leading key ['status'].",
+              "action": "Inspect the existing index before adding another.",
+              "preconditions": "Compatible operator class",
+              "limitations": "A prefix match need not cover the query.",
+              "tradeoff": "Duplicate indexes amplify writes.",
+              "status": "unverified"
+            },
+            {
+              "rule": "BROAD01",
+              "node": "0",
+              "evidence": {
+                "Relation Name": "orders",
+                "Filter": "(status = 'paid'::text)",
+                "Plan Rows": 88100,
+                "Actual Rows": 88000,
+                "Actual Loops": 1,
+                "Rows Removed by Filter": 12000
+              },
+              "explanation": "At least half of examined rows qualify.",
+              "action": "Retain the scan as a control.",
+              "preconditions": "Representative filter value",
+              "limitations": "Other values or covering indexes can behave differently.",
+              "tradeoff": "An unused index still costs storage and writes.",
+              "status": "unverified"
+            }
+          ]
+        }
+      ],
+      "warmups": [
+        [
+          {
+            "execution_ms": 3.469,
+            "planning_ms": 0.032,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          },
+          {
+            "execution_ms": 3.304,
+            "planning_ms": 0.02,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          }
+        ],
+        [
+          {
+            "execution_ms": 4.327,
+            "planning_ms": 0.008,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          },
+          {
+            "execution_ms": 3.271,
+            "planning_ms": 0.011,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          }
+        ],
+        [
+          {
+            "execution_ms": 4.319,
+            "planning_ms": 0.005,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          },
+          {
+            "execution_ms": 3.612,
+            "planning_ms": 0.009,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          }
+        ]
+      ],
+      "pairs": [
+        [
+          {
+            "execution_ms": 3.36,
+            "planning_ms": 0.007,
+            "shared_hits": 735,
+            "shared_reads": 0,
+            "temp_reads": 0,
+            "temp_writes": 0,
+            "error": null,
+            "sqlstate": null
+          },
+          {
+            "execution_ms": null,
+            "planning_ms": null,
+            "shared_hits": null,
+            "shared_reads": null,
+            "temp_reads": null,
+            "temp_writes": null,
+            "error": "interrupted",
+            "sqlstate": null
+          }
+        ]
+      ],
+      "baseline_intact": null,
+      "candidate_data_intact": null,
+      "cleanup_verified": true,
+      "wall_ms": 810.157750000144
+    }
+  }
+}
