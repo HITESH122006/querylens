@@ -41,3 +41,15 @@ The four active routes share the dark interface, active dataset and connection s
 Analysis must invalidate edited SQL, discard stale replies and support cancellation. Preserve proposal evidence, restrictions and explicit start. Show actual worker progress, failures, cleanup, equivalence and verdict. Compare measured pairs, execution distributions and root blocks with numerical alternatives. Keep profile comparison independent of the repeated timing trials. A mismatch overrides favorable timing. The [Phase 3 register](HANDOFF.md) maps these requirements to verification.
 
 The eleven endpoints, safety limits, supported transformations and experiment protocol are unchanged. History, exports, deployment, authentication, additional engines, external connections and AI remain out of scope.
+
+## Phase 4 · shared live profiles
+
+This section supersedes the earlier deferrals for history, reports, anonymous ownership, monitoring recovery and deployment rehearsal.
+
+1. Keep the SQL contract, restricted reader, worker revalidation, registered transformations, measurement isolation, timeout, equivalence and cleanup controls above. Accept custom supported queries against the synthetic baseline in either profile.
+2. Save a complete estimate, profile or terminal job only on an explicit action. Preserve unsuccessful and unavailable evidence. Reject excess size or capacity without replacing another record. Local writes resolve server-owned evidence, hosted writes stay in this browser profile.
+3. All six pages support direct navigation. Search and filter history, inspect saved plans and comparisons, confirm deletion and export v1 JSON or print. Put provenance, SQL, versions, caveats, distributions, raw samples and authoritative outcomes in the report where applicable.
+4. Reconcile tab monitoring with the current server job. Reuse a valid anonymous session. Reject expired and foreign references before any worker action. Isolate cancellation and cleanup from analysis quotas. Never auto-submit on recovery.
+5. Use one same-origin browser client. Require HTTPS configuration, host and origin checks, bounded visitors, work and storage for the hosted profile. Default public experiments off. Only rehearse on loopback. Refer to the [runbook](docs/DEPLOYMENT.md) and [acceptance evidence](HANDOFF.md).
+
+Public launch, accounts, arbitrary targets or DDL, optimizer expansion, distributed scheduling, AI and a separate static app remain excluded.

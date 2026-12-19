@@ -60,3 +60,23 @@ The route shell owns the active dataset, selected proposal and at most one track
 - [Charts](frontend/src/features/Charts.tsx) loads on demand. It maps worker statistics and ordered pair positions into grouped bars with zero-based axes. Missing entries stay null. The raw table retains trial errors. The worker remains the authority for equivalence and classification.
 
 All state is volatile. Browser refresh, worker restart and API restart have distinct effects. See [recovery and tests](TESTING.md#phase-3-production-browser-verification).
+
+## Phase 4 · current runtime
+
+The preceding sections describe their original phase. The following changes supersede the fixed browser URL, volatile-only history and single-user assumptions for the hosted profile.
+
+The browser first loads capabilities. Local Vite proxies the same relative API paths as the hosted Nginx gateway. Hosted HTTPS terminates at the gateway. The gateway serves the built app and forwards API paths on an internal Docker bridge. FastAPI trusts the configured Host and same-origin browser header checks, never a caller-supplied forwarded identity. SQL execution still uses the private PostgreSQL socket. No worker RPC exposes a registration, network address, arbitrary candidate definition or database password.
+
+### Ownership and work
+
+A 256-bit random bearer cookie identifies one volatile visitor session. On hosted requests the HTTP boundary validates the origin, looks up a non-expired session and charges distinct sliding windows under a process lock. Only a capabilities request can create a visitor. Analysis and candidate issuance use the original shared admission lock. The API keys temporary analyses, proposals and job contexts by owner plus ID. An identical proposal can be independently issued to two visitors. Both must obtain it themselves. The API tests ownership before issuing any get or cancel RPC. The worker independently regenerates the candidate and remains the authority for measured results and job state.
+
+The browser stores just the tracked identifier in sessionStorage. Recovery fetches state and provenance before the first reader probe, so an exclusive worker lock cannot prevent recovery. Completion in the Lab can be reloaded until leaving the monitor or server expiry. A transient error offers retry. An unknown job or invalid session stops monitoring. Worker termination requests cancellation, waits for cleanup and drops waiting work. After abrupt termination startup still restores the disposable clone. API restarts lose ownership even if the worker continues. Outstanding work can finish within its existing bounds.
+
+### Evidence lifecycle
+
+PostgreSQL server version comes from the live connection. The fixed shop uses the manifest schema version for the catalog version. The catalog fingerprint covers structural metadata and excludes statistics. Candidate provenance records the proposal issued for the submitted SQL. Independent experiment estimates, profiles, pairs and checks come from the trusted worker. A bounded live cache supports ID resolution. The API stores no SQL in history until an explicit save.
+
+SQLite uses a separate persistent volume, one connection per operation, ordered user_version migrations, immediate transactions, parameterized inserts, lookup and deletion. Each row contains a bounded index entry and the full versioned JSON record. The original evidence ID makes duplicate saves idempotent while the source is available. Limits reject new entries without eviction. The API only registers these routes locally. In hosted mode the same UI uses a bounded localStorage repository, with Web Locks where available. Copies are mutable. No record or report is uploaded.
+
+Reports embed the saved record verbatim in JSON. Print uses path-ordered plan tables and a full trial table without graph viewport clipping. The Lab archive reads the committed Phase 2 A, B, C and mismatch fixtures and extracts the two Phase 0 D profiles and measurement summary at build time. No archived proposal enters the worker submission path.

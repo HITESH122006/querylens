@@ -1,0 +1,961 @@
+{
+  "format_version": 1,
+  "report_id": "ql-df877161-83c1-4135-9219-1741d23706ba",
+  "provenance": "Browser-local client copy · editable, unauthenticated",
+  "methodology": "Protocol v1 targets three warm-ups and 20 measured pairs. Baseline starts odd pairs. Execution time excludes planning, verification, index creation and transfer. Timed trials use TIMING OFF. Profiles are separate. Change is candidate minus baseline. Inclusive IQR measures the middle 50%. A measured verdict requires dataset equivalence, 20 complete pairs, ≥10% and >1 ms median change with ≥16 paired wins or losses.",
+  "limitations": "Synthetic data and shared caches. Host load varies. Equivalence applies only to these rows. Write overhead is unmeasured. Planner costs are optimizer units. Node times and actual rows are per loop. Inclusive counters overlap. Missing values are unavailable.",
+  "record": {
+    "record_id": "df877161-83c1-4135-9219-1741d23706ba",
+    "kind": "experiment",
+    "sql": "SELECT id, amount\nFROM orders\nWHERE customer_id = 814",
+    "dataset_id": "standard",
+    "saved_at": "2026-12-19T16:36:35.024Z",
+    "outcome": "measured_improvement",
+    "format_version": 1,
+    "evidence": {
+      "experiment_id": "df877161-83c1-4135-9219-1741d23706ba",
+      "candidate_id": "ca18281a3a8a6f7ad52f35c8730de26e08c1728f02c77fa952b5e88ba747c0ea",
+      "status": "completed",
+      "measured_trials": 40,
+      "total_trials": 40,
+      "created_at": "2026-12-19T16:36:33.057672+00:00",
+      "completed_at": "2026-12-19T16:36:34.051835+00:00",
+      "cancel_requested": false,
+      "error": null,
+      "results": {
+        "outcome": "measured_improvement",
+        "explanation": "Equivalent on this dataset. All 20 pairs completed and the 10%, >1 ms and 16-pair thresholds passed.",
+        "summary": {
+          "baseline": {
+            "median": 1.6535,
+            "minimum": 1.624,
+            "maximum": 1.752,
+            "iqr": 0.03025000000000011
+          },
+          "candidate": {
+            "median": 0.006,
+            "minimum": 0.005,
+            "maximum": 0.009,
+            "iqr": 0.0002500000000000002
+          },
+          "wins": 20,
+          "losses": 0,
+          "ties": 0,
+          "failed_pairs": 0,
+          "change_pct": -99.63713335349259,
+          "speedup": 275.5833333333333,
+          "delta_ms": -1.6475,
+          "classification": "improvement"
+        },
+        "equivalence": {
+          "status": "equivalent_on_dataset",
+          "reason": null,
+          "rows": [
+            9,
+            9
+          ],
+          "bytes": [
+            193,
+            193
+          ],
+          "ordered": false,
+          "types": [
+            23,
+            1700
+          ],
+          "same_snapshot_except_all": null,
+          "wall_ms": 2.826332998665748
+        },
+        "index": {
+          "ddl": "CREATE INDEX lens_trial ON shop.\"orders\" (\"customer_id\")",
+          "build_ms": 16.26354200016067,
+          "bytes": 950272
+        },
+        "estimates": [
+          {
+            "Plan": {
+              "Node Type": "Seq Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "orders",
+              "Alias": "orders",
+              "Startup Cost": 0,
+              "Total Cost": 1985,
+              "Plan Rows": 8,
+              "Plan Width": 10,
+              "Filter": "(customer_id = 814)"
+            }
+          },
+          {
+            "Plan": {
+              "Node Type": "Bitmap Heap Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "orders",
+              "Alias": "orders",
+              "Startup Cost": 4.35,
+              "Total Cost": 33.95,
+              "Plan Rows": 8,
+              "Plan Width": 10,
+              "Recheck Cond": "(customer_id = 814)",
+              "Plans": [
+                {
+                  "Node Type": "Bitmap Index Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Index Name": "lens_trial",
+                  "Startup Cost": 0,
+                  "Total Cost": 4.35,
+                  "Plan Rows": 8,
+                  "Plan Width": 0,
+                  "Index Cond": "(customer_id = 814)"
+                }
+              ]
+            }
+          }
+        ],
+        "profiles": [
+          {
+            "dataset_id": "standard",
+            "source": "PostgreSQL",
+            "mode": "actual",
+            "raw": {
+              "Plan": {
+                "Node Type": "Seq Scan",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "orders",
+                "Alias": "orders",
+                "Startup Cost": 0,
+                "Total Cost": 1985,
+                "Plan Rows": 8,
+                "Plan Width": 10,
+                "Actual Startup Time": 0.076,
+                "Actual Total Time": 1.902,
+                "Actual Rows": 9,
+                "Actual Loops": 1,
+                "Filter": "(customer_id = 814)",
+                "Rows Removed by Filter": 99991,
+                "Shared Hit Blocks": 735,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.006,
+              "Triggers": [],
+              "Execution Time": 1.904
+            },
+            "normalized": {
+              "planning_ms": 0.006,
+              "execution_ms": 1.904,
+              "root": {
+                "id": "0",
+                "parent": null,
+                "children": [],
+                "Node Type": "Seq Scan",
+                "Relation Name": "orders",
+                "Total Cost": 1985,
+                "Plan Rows": 8,
+                "Actual Rows": 9,
+                "Actual Loops": 1,
+                "Actual Total Time": 1.902,
+                "Shared Hit Blocks": 735,
+                "Shared Read Blocks": 0,
+                "Parent Relationship": null,
+                "Index Name": null,
+                "Startup Cost": 0,
+                "Actual Startup Time": 0.076,
+                "Rows Removed by Filter": 99991,
+                "Rows Removed by Join Filter": null,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Filter": "(customer_id = 814)",
+                "Hash Cond": null,
+                "Merge Cond": null,
+                "Join Filter": null,
+                "Index Cond": null,
+                "Recheck Cond": null,
+                "Sort Key": null,
+                "Strategy": null,
+                "Parallel Aware": false,
+                "Workers Planned": null,
+                "Workers Launched": null
+              }
+            },
+            "operations": [
+              "Seq Scan"
+            ],
+            "recommendations": [
+              {
+                "rule": "SCAN01",
+                "node": "0",
+                "evidence": {
+                  "Relation Name": "orders",
+                  "Filter": "(customer_id = 814)",
+                  "Plan Rows": 8,
+                  "Actual Rows": 9,
+                  "Actual Loops": 1,
+                  "Rows Removed by Filter": 99991
+                },
+                "explanation": "At most 5% of examined rows passed the equality filter.",
+                "action": "Benchmark a B-tree on orders(customer_id).",
+                "preconditions": "Selective equality on a plain column",
+                "limitations": "Heap access and cache state affect the benefit.",
+                "tradeoff": "Consumes disk and slows writes.",
+                "status": "unverified"
+              }
+            ]
+          },
+          {
+            "dataset_id": "standard",
+            "source": "PostgreSQL",
+            "mode": "actual",
+            "raw": {
+              "Plan": {
+                "Node Type": "Bitmap Heap Scan",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "orders",
+                "Alias": "orders",
+                "Startup Cost": 4.35,
+                "Total Cost": 33.95,
+                "Plan Rows": 8,
+                "Plan Width": 10,
+                "Actual Startup Time": 0.018,
+                "Actual Total Time": 0.032,
+                "Actual Rows": 9,
+                "Actual Loops": 1,
+                "Recheck Cond": "(customer_id = 814)",
+                "Rows Removed by Index Recheck": 0,
+                "Exact Heap Blocks": 9,
+                "Lossy Heap Blocks": 0,
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 2,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Index Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Index Name": "lens_trial",
+                    "Startup Cost": 0,
+                    "Total Cost": 4.35,
+                    "Plan Rows": 8,
+                    "Plan Width": 0,
+                    "Actual Startup Time": 0.013,
+                    "Actual Total Time": 0.013,
+                    "Actual Rows": 9,
+                    "Actual Loops": 1,
+                    "Index Cond": "(customer_id = 814)",
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 2,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.011,
+              "Triggers": [],
+              "Execution Time": 0.037
+            },
+            "normalized": {
+              "planning_ms": 0.011,
+              "execution_ms": 0.037,
+              "root": {
+                "id": "0",
+                "parent": null,
+                "children": [
+                  {
+                    "id": "0.0",
+                    "parent": "0",
+                    "children": [],
+                    "Node Type": "Bitmap Index Scan",
+                    "Relation Name": null,
+                    "Total Cost": 4.35,
+                    "Plan Rows": 8,
+                    "Actual Rows": 9,
+                    "Actual Loops": 1,
+                    "Actual Total Time": 0.013,
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 2,
+                    "Parent Relationship": "Outer",
+                    "Index Name": "lens_trial",
+                    "Startup Cost": 0,
+                    "Actual Startup Time": 0.013,
+                    "Rows Removed by Filter": null,
+                    "Rows Removed by Join Filter": null,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Filter": null,
+                    "Hash Cond": null,
+                    "Merge Cond": null,
+                    "Join Filter": null,
+                    "Index Cond": "(customer_id = 814)",
+                    "Recheck Cond": null,
+                    "Sort Key": null,
+                    "Strategy": null,
+                    "Parallel Aware": false,
+                    "Workers Planned": null,
+                    "Workers Launched": null
+                  }
+                ],
+                "Node Type": "Bitmap Heap Scan",
+                "Relation Name": "orders",
+                "Total Cost": 33.95,
+                "Plan Rows": 8,
+                "Actual Rows": 9,
+                "Actual Loops": 1,
+                "Actual Total Time": 0.032,
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 2,
+                "Parent Relationship": null,
+                "Index Name": null,
+                "Startup Cost": 4.35,
+                "Actual Startup Time": 0.018,
+                "Rows Removed by Filter": null,
+                "Rows Removed by Join Filter": null,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Filter": null,
+                "Hash Cond": null,
+                "Merge Cond": null,
+                "Join Filter": null,
+                "Index Cond": null,
+                "Recheck Cond": "(customer_id = 814)",
+                "Sort Key": null,
+                "Strategy": null,
+                "Parallel Aware": false,
+                "Workers Planned": null,
+                "Workers Launched": null
+              }
+            },
+            "operations": [
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan"
+            ],
+            "recommendations": [
+              {
+                "rule": "DUP01",
+                "node": "0",
+                "evidence": {
+                  "Relation Name": "orders",
+                  "Filter": null,
+                  "Plan Rows": 8,
+                  "Actual Rows": 9,
+                  "Actual Loops": 1,
+                  "Rows Removed by Filter": null,
+                  "index_keys": [
+                    [
+                      "customer_id"
+                    ]
+                  ]
+                },
+                "explanation": "Existing leading key ['customer_id'].",
+                "action": "Inspect the existing index before adding another.",
+                "preconditions": "Compatible operator class",
+                "limitations": "A prefix match need not cover the query.",
+                "tradeoff": "Duplicate indexes amplify writes.",
+                "status": "unverified"
+              }
+            ]
+          }
+        ],
+        "warmups": [
+          [
+            {
+              "execution_ms": 1.719,
+              "planning_ms": 0.007,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.014,
+              "planning_ms": 0.01,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.81,
+              "planning_ms": 0.007,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.009,
+              "planning_ms": 0.01,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.742,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.008,
+              "planning_ms": 0.009,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ]
+        ],
+        "pairs": [
+          [
+            {
+              "execution_ms": 1.689,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.693,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.006,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.752,
+              "planning_ms": 0.01,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.008,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.652,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.006,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.695,
+              "planning_ms": 0.009,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.009,
+              "planning_ms": 0.009,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.63,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.006,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.647,
+              "planning_ms": 0.008,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.675,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.006,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.665,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.007,
+              "planning_ms": 0.009,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.649,
+              "planning_ms": 0.004,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.639,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.008,
+              "planning_ms": 0.009,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.642,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.65,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.648,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.005,
+              "planning_ms": 0.006,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.663,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.007,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.624,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.625,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.655,
+              "planning_ms": 0.007,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.008,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.663,
+              "planning_ms": 0.006,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ],
+          [
+            {
+              "execution_ms": 1.679,
+              "planning_ms": 0.005,
+              "shared_hits": 735,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            },
+            {
+              "execution_ms": 0.006,
+              "planning_ms": 0.007,
+              "shared_hits": 11,
+              "shared_reads": 0,
+              "temp_reads": 0,
+              "temp_writes": 0,
+              "error": null,
+              "sqlstate": null
+            }
+          ]
+        ],
+        "baseline_intact": true,
+        "candidate_data_intact": true,
+        "cleanup_verified": true,
+        "wall_ms": 993.8780419997784
+      },
+      "provenance": {
+        "dataset_id": "standard",
+        "dataset_version": 1,
+        "schema_version": 1,
+        "schema_fingerprint": "ad09005d23a38e0c27b7d3bf39d8627894ee2446b4b44c8e33c924def22dab4c",
+        "postgres_version": "17.12 (Debian 17.12-1.pgdg12+1)",
+        "sql": "SELECT id, amount\nFROM orders\nWHERE customer_id = 814",
+        "captured_at": "2026-12-19T16:36:33.019032+00:00",
+        "proposal": {
+          "candidate_id": "ca18281a3a8a6f7ad52f35c8730de26e08c1728f02c77fa952b5e88ba747c0ea",
+          "query_fingerprint": "9c84868f9334df7766c2a1e0bc22a83745fcb5b89d828d776c601a79518ed8bf",
+          "dataset_id": "standard",
+          "dataset_version": 1,
+          "schema_fingerprint": "ad09005d23a38e0c27b7d3bf39d8627894ee2446b4b44c8e33c924def22dab4c",
+          "rule": "SCAN01",
+          "kind": "btree",
+          "relation": "orders",
+          "columns": [
+            "customer_id"
+          ],
+          "index_method": "btree",
+          "rewritten_sql": null,
+          "preconditions": "Selective equality on a plain column",
+          "evidence": {
+            "Relation Name": "orders",
+            "Filter": "(customer_id = 814)",
+            "Plan Rows": 8,
+            "Actual Rows": 9,
+            "Actual Loops": 1,
+            "Rows Removed by Filter": 99991
+          },
+          "tradeoff": "Consumes disk and slows writes.",
+          "limitations": "Heap access and cache state affect the benefit.",
+          "validation": "eligible"
+        }
+      }
+    }
+  }
+}

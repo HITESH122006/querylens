@@ -1,6 +1,6 @@
 # QueryLens HTTP API v1
 
-The base URL is `http://127.0.0.1:8000/api/v1`. See [Pydantic models](../backend/app/schemas/models.py) and [OpenAPI](http://127.0.0.1:8000/openapi.json). All POST requests use application/json. Additional request fields are rejected.
+The browser uses same-origin `/api/v1`. The direct local base URL is `http://127.0.0.1:8000/api/v1`. See [Pydantic models](../backend/app/schemas/models.py) and [OpenAPI](http://127.0.0.1:8000/openapi.json). All POST requests use application/json. Additional request fields are rejected.
 
 | Method and path | Successful response |
 |---|---|
@@ -53,7 +53,7 @@ All paths below use the same v1 prefix, local origin rules, JSON body and size l
 
 `Check` reports status, optional reason, rows and bytes per side, ordered, type OIDs, optional same_snapshot_except_all and wall_ms. Only equivalent_on_dataset permits measured_improvement or measured_regression. Different results mean rejected. Unsupported types or incomplete comparison are inconclusive. See the [protocol](../BENCHMARKS.md).
 
-The API returns 409 stale_candidate for unknown or expired IDs, 404 for unavailable jobs, 429 for a full queue or exclusive benchmark access and 503 for an unavailable worker. Malformed IDs and extra parameters return 422. Async errors include stale_candidate, database_error, worker_error, timeout, response_limit and cleanup_failed. Refresh metadata after trusted changes. Recent IDs and results are volatile. No history endpoint exists.
+The API returns 409 stale_candidate for unknown or expired IDs, 404 for unavailable jobs, 429 for a full queue or exclusive benchmark access and 503 for an unavailable worker. Malformed IDs and extra parameters return 422. Async errors include stale_candidate, database_error, worker_error, timeout, response_limit and cleanup_failed. Refresh metadata after trusted changes. Recent IDs and results are volatile. Local history can persist a terminal result explicitly.
 
 ```sh
 base=http://127.0.0.1:8000/api/v1
@@ -64,3 +64,31 @@ curl -fsS "$base/experiments" -H 'Content-Type: application/json' -d "{\"candida
 curl -fsS "$base/experiments/$experiment_id"
 curl -fsS "$base/experiments/$experiment_id/cancel" -H 'Content-Type: application/json' -d '{}'
 ```
+
+## Phase 4 additions
+
+The local OpenAPI document contains 16 paths and 17 operations. The hosted application omits OpenAPI and the five SQLite operations. `GET /capabilities` includes `profile` (local or hosted) and effective boolean `experiments`. The browser uses `/api/v1` through the Vite proxy or gateway. An optional Vite build-time `VITE_API_BASE` must be a relative rooted path ending in `/api/v1`. A custom prefix requires matching gateway routing. Requests reject redirects.
+
+Hosted clients bootstrap with `GET /api/v1/capabilities` and `X-QueryLens: 1` before starting other requests. Retain the host-only `__Host-querylens` cookie, set Secure, HttpOnly, SameSite=Strict and Path=/. The private health check needs the configured Host only. All other hosted requests require the custom header and a valid visitor, except capabilities can initialize a visitor. The request must match the exact configured Host and any supplied Origin. Unsafe methods require Origin. Cross-site fetch metadata is rejected and there is no hosted CORS allowance. A visitor session lasts two hours by default. Reload after expiry to create a new session. New sessions cannot reclaim old jobs.
+
+| Operation | Contract |
+|---|---|
+| GET /analyses/{analysis_id} | Return a recent owned analysis by UUID, including original evidence and provenance. |
+| POST /history/analyses/{analysis_id} | Local only. Send `{}` to save a recent analysis. |
+| POST /history/experiments/{experiment_id} | Local only. Send `{}` to save a terminal worker result. Includes failures and partial samples where available. |
+| GET /history | Local only. Bounded array of summaries, newest first. |
+| GET /history/{record_id} | Local only. Return the summary, format_version 1 and full evidence. |
+| DELETE /history/{record_id} | Local only. Delete a record and return 204. |
+
+The analysis response adds `analysis_id`. Both live analyses and experiments include `provenance` with SQL, dataset ID and version, schema version and fingerprint, PostgreSQL version, UTC capture time and optional issued proposal. For experiments capture time describes the original proposal profile. Use the job timestamps for the experiment. A save returns record_id, kind, sql, dataset_id, saved_at and outcome. An identical save returns the first summary while the live source remains available. No body metrics are accepted.
+
+Unknown, expired and foreign analyses or jobs return 404. A stale or unissued proposal returns 409. A nonterminal save returns 409. Hosted session expiry returns 401. Disabled submission and invalid origin return 403. API limits return 429 with Retry-After, including separate windows for status and cancellation. Storage capacity returns 507, excess evidence 413 and inaccessible storage or unsupported migrations 503. See [operational limits](DEPLOYMENT.md#admission-and-lifecycle).
+
+```sh
+base=http://127.0.0.1:8000/api/v1
+curl -fsS -H 'Content-Type: application/json' -d '{}' "$base/history/analyses/$analysis_id"
+curl -fsS "$base/history"
+curl -fsS "$base/history/$analysis_id"
+```
+
+The Reports page produces JSON v1 with report_id, format_version, provenance, methodology, limitations and the full record. The print representation uses the same evidence. Neither operation sends measurements to a report server. See [an actual export](verification/phase4/experiment.json).
