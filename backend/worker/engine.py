@@ -221,7 +221,10 @@ class Run:
             self.job.status = "verifying"
             start = monotonic()
             # Keep a server error during comparison from poisoning later trials.
-            with left.transaction(), right.transaction():
+            with (
+                left.transaction(force_rollback=True),
+                right.transaction(force_rollback=True),
+            ):
                 check = compare(left, right, *queries)
             if (
                 candidate.kind == "date_range"

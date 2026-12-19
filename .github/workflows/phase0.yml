@@ -11,13 +11,14 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/check.sh
+      - run: scripts/lab -m feasibility.audit_phase2
       - run: scripts/api
       - run: scripts/check-api
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: frontend/.nvmrc
           package-manager-cache: false
-      - name: Verify workbench against the running API
+      - name: Verify workbench and experiments against the running API
         working-directory: frontend
         run: |
           npm ci

@@ -255,3 +255,20 @@ def test_failed_trial_retains_evidence(api, monkeypatch):
     assert result["pairs"][0][0]["sqlstate"] == "42703"
     assert result["pairs"][-1][0]["execution_ms"] is not None
     pristine()
+
+
+def test_comparison_database_error_preserves_trials(api, monkeypatch):
+    compare = engine.compare
+
+    def invalid_output(left, right, original, candidate):
+        return compare(left, right, original, "SELECT missing FROM orders")
+
+    monkeypatch.setattr(engine, "compare", invalid_output)
+    job = wait(api, start(api))
+    result = job["results"]
+    assert result["equivalence"]["status"] == "inconclusive"
+    assert result["equivalence"]["reason"] == "UndefinedColumn"
+    assert result["outcome"] == "inconclusive"
+    assert job["measured_trials"] == 40 and result["summary"]["failed_pairs"] == 0
+    assert result["cleanup_verified"]
+    pristine()
