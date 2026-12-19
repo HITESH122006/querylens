@@ -1,0 +1,25 @@
+#!/bin/sh
+# Run only while the lab is idle. No history or credentials are printed.
+set -eu
+cd "$(dirname "$0")/.."
+docker compose exec -T worker python -c '
+import json
+from feasibility.datasets.generator import manifest
+from feasibility.provision import exclusive
+from feasibility.export_catalog import read_catalog
+
+with exclusive() as cluster:
+    expected = json.load(open("/manifests/standard.json"))[0]
+    for name in ("baseline", "candidate", "source"):
+        if manifest(name) != expected:
+            raise SystemExit(name + " differs from the standard manifest")
+    if read_catalog("baseline") != read_catalog("candidate"):
+        raise SystemExit("live catalogs differ")
+    print("Standard manifests and catalogs verified")
+    print("database, bytes, temp files, temp bytes")
+    for row in cluster.execute("""
+        SELECT datname, pg_database_size(datname), temp_files, temp_bytes
+        FROM pg_stat_database WHERE datname IS NOT NULL ORDER BY datname
+    """):
+        print(*row)
+'

@@ -117,6 +117,16 @@ def test_hosted_fails_closed(args):
         Settings(profile="hosted", **args)
 
 
+@pytest.mark.parametrize("flag", ["on", "yes", "1", "TRUE", ""])
+def test_public_gate_requires_explicit_boolean(monkeypatch, flag):
+    monkeypatch.setenv("QUERYLENS_PROFILE", "hosted")
+    monkeypatch.setenv("QUERYLENS_ENV", "production")
+    monkeypatch.setenv("QUERYLENS_ORIGIN", ORIGIN)
+    monkeypatch.setenv("QUERYLENS_PUBLIC_EXPERIMENTS", flag)
+    with pytest.raises(ValueError, match="QUERYLENS_PUBLIC_EXPERIMENTS"):
+        Settings.load()
+
+
 def test_gate_and_no_public_history():
     app = hosted()
     assert not hasattr(app.state, "history")

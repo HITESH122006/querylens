@@ -63,6 +63,10 @@ class Settings(BaseModel):
             )
             in os.environ
         }
+        # Pydantic also accepts "on", "yes" and "1" for boolean fields.
+        # Require an explicit gate value in deployment configuration.
+        if values.get("public_experiments", "false") not in ("true", "false"):
+            raise ValueError("QUERYLENS_PUBLIC_EXPERIMENTS must be true or false.")
         return cls.model_validate(values)
 
     @property

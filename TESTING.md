@@ -218,6 +218,7 @@ Ruff lint and format, mypy, ESLint, Prettier, TypeScript, Vite and all three sav
 For the restart check save a local analysis and completed experiment, export each report and keep the JSON files. With no activity, restart the worker first. The former job GET must return 404 while the history record still matches the export. Then check both saved records after each API operation. Use the actual record UUIDs and file paths. The following comparison takes a report filename as its last argument.
 
 ```sh
+export QUERYLENS_UID=$(id -u) QUERYLENS_ENV=production
 docker compose restart worker
 docker compose up -d --no-deps --wait worker
 docker compose restart api
