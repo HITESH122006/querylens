@@ -90,6 +90,22 @@ it("cancels via Escape and removes progress", async () => {
   expect(screen.getByText(/Cancelled/)).toBeVisible();
   expect(screen.queryByText("Estimating plan")).toBeNull();
 });
+it("keeps Escape available when a submission disables its focused button", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(response({ ...before, mode: "estimated" }))
+    .mockImplementation(() => new Promise(() => {}));
+  vi.stubGlobal("fetch", fetch);
+  bench();
+  await screen.findByText("Plan estimated");
+  const run = screen.getByRole("button", { name: "Run actual" });
+  run.focus();
+  fireEvent.click(run);
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+  expect(run).toHaveFocus();
+});
 it("keeps exact parent paths and branch state separate from the full operations table", () => {
   const root = after.normalized.root;
   expect(layout(root, new Set([root.id])).edges).toHaveLength(0);

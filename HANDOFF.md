@@ -1,5 +1,15 @@
 # QueryLens handoff
 
+## Phase 5A.1 user acceptance · 20 December 2026
+
+**GO for separately authorized Phase 5B.1 work. NO-GO for public release. Keep public experiments disabled.** See the [QA report](docs/QA_REPORT.md), [reproduction steps](TESTING.md#phase-5a1-user-acceptance) and [measured pairs](docs/verification/phase5a1/trials.csv).
+
+The clean QA branch began at the Phase 5A merge `144f376`. Changes in `6b7398a` and `58d7fe3` address keyboard cancellation, narrow layouts, empty SQL and proxy outages. Commit `06244b2` adds reusable Chrome checks and corrects the deletion test. All 311 existing tests and three added tests passed. The three archived audits, static checks and production build passed.
+
+All six pages ran locally and over private HTTPS. Chrome checked eight examples, 24 independently compared custom profiles, four candidate families and six local viewport sizes. The service gate stayed off throughout the hosted rehearsal. The gateway and temporary preview are stopped. The original local production-origin API, worker, database and named history volume are restored. All standard fingerprints matched and history returned to its initial empty state.
+
+Safari WebDriver was unavailable. Physical touch, screen readers, native printing and remote CI remain unverified here. No push, merge, public deployment or Phase 5B implementation. Earlier gate registers below are historical.
+
 ## Phase 5A release verification · 19 December 2026
 
 **GO for separately authorized Phase 5B preparation. NO-GO for public exposure. Keep public experiments disabled.** Branch `feature/phase-5a-release-verification` began at develop merge 175abd8 (Phase 4 PR #5, both CI checks passed per the supplied checkpoint). The 91 earlier gates are historical. This pass adds 17 local verification gates. No Phase 5A remote CI result, purchase, push, deployment or merge is claimed.

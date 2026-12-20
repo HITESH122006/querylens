@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -106,8 +107,11 @@ export function Workbench({
   const [validation, setValidation] = useState<Validation>();
   const [result, setResult] = useState<Analysis>();
   const req = useRef<AbortController | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const cancelButton = useRef<HTMLButtonElement | null>(null);
   const run = useCallback(
-    async (mode: Action, text: string) => {
+    async (mode: Action, text: string, button?: HTMLButtonElement) => {
+      trigger.current = button ?? null;
       req.current?.abort();
       const controller = new AbortController();
       req.current = controller;
@@ -134,6 +138,17 @@ export function Workbench({
     },
     [id],
   );
+  // Disabling the active command drops keyboard focus outside the editor.
+  // Leave focus alone for automatic estimates and Monaco shortcuts.
+  useLayoutEffect(() => {
+    if (!trigger.current) return;
+    if (busy) cancelButton.current?.focus({ preventScroll: true });
+    else {
+      if (document.activeElement === document.body)
+        trigger.current.focus({ preventScroll: true });
+      trigger.current = null;
+    }
+  }, [busy]);
   useEffect(() => {
     if (auto) void run("estimated", initial);
     return () => req.current?.abort();
@@ -239,7 +254,7 @@ export function Workbench({
         </div>
         <Suspense
           fallback={
-            <div className="h-[148px] p-6">
+            <div className="p-6" style={{ height: "var(--editor-height)" }}>
               <Loading label="Loading SQL editor" />
             </div>
           }
@@ -273,6 +288,8 @@ export function Workbench({
               </>
             ) : blocked ? (
               "Analysis paused"
+            ) : !sql.trim() ? (
+              "Enter a SELECT to enable analysis"
             ) : (
               <>
                 {cancelled && <span>Cancelled · </span>}
@@ -282,6 +299,8 @@ export function Workbench({
           </div>
           {busy && (
             <button
+              ref={cancelButton}
+              aria-keyshortcuts="Escape"
               onClick={() => {
                 cancel();
                 markCancelled(true);
@@ -291,14 +310,17 @@ export function Workbench({
               Cancel
             </button>
           )}
-          <button disabled={disabled} onClick={() => run("validate", sql)}>
+          <button
+            disabled={disabled}
+            onClick={(e) => run("validate", sql, e.currentTarget)}
+          >
             <ShieldCheck />
             Validate
           </button>
           <button
             disabled={disabled}
             title="Estimate (Ctrl or ⌘ + Shift + Enter)"
-            onClick={() => run("estimated", sql)}
+            onClick={(e) => run("estimated", sql, e.currentTarget)}
           >
             <Workflow />
             Estimate
@@ -308,7 +330,7 @@ export function Workbench({
             title="Run actual (Ctrl or ⌘ + Enter)"
             className="primary"
             disabled={disabled}
-            onClick={() => run("actual", sql)}
+            onClick={(e) => run("actual", sql, e.currentTarget)}
           >
             <Play size={14} fill="currentColor" />
             Run actual

@@ -68,7 +68,7 @@ try {
   const url = (path) => base + "/api/v1/" + path;
   const client = page.context().request;
   const second = other?.context().request;
-  async function save(kind, expected) {
+  async function save(kind, expected, label = kind) {
     await click("Save " + kind);
     await visible("Open record");
     await page.getByRole("link", { name: "Open record" }).click();
@@ -76,21 +76,23 @@ try {
     const id = page.url().split("/").pop();
     assert.equal(id, expected.analysis_id ?? expected.experiment_id);
     records.push(id);
+    await page.reload();
+    await page.getByRole("link", { name: "View report" }).waitFor();
     await page.getByRole("link", { name: "View report" }).click();
     await button("Export JSON").waitFor();
     const downloaded = page.waitForEvent("download");
     await click("Export JSON");
     const file = await downloaded;
     assert.match(file.suggestedFilename(), /^querylens-ql-[0-9a-f-]+\.json$/);
-    const path = join(dir, kind + ".json");
+    const path = join(dir, label + ".json");
     await file.saveAs(path);
     const report = JSON.parse(await readFile(path, "utf8"));
     assert.equal(report.format_version, 1);
     assert.deepEqual(report.record.evidence, expected);
     assert.equal(report.record.sql, expected.provenance.sql);
-    await check(kind + "-report");
-    await page.pdf({ format: "A4", path: join(dir, kind + ".pdf") });
-    console.log(kind, "JSON matches evidence, printed A4");
+    await check(label + "-report");
+    await page.pdf({ format: "A4", path: join(dir, label + ".pdf") });
+    console.log(label, "JSON matches evidence, printed A4");
   }
   if (other) {
     await other.goto(base + "/history");
@@ -130,6 +132,17 @@ try {
     "ms",
   );
   await check("workbench");
+  await page.getByRole("button", { name: /Recommendations/ }).click();
+  await visible("Untested candidate");
+  await page.locator(".findings summary").click();
+  assert.deepEqual(
+    JSON.parse(await page.locator(".findings pre").innerText()),
+    actual.recommendations[0].evidence,
+  );
+  if (mode === "disabled") {
+    assert.equal(await button("Review in Optimization Lab").count(), 0);
+    assert.equal(await button("Review optimization candidates →").count(), 0);
+  }
   assert(
     !(await page.evaluate(() =>
       JSON.stringify(localStorage).includes("customer_id"),
@@ -156,6 +169,15 @@ try {
   await visible("Plan estimated");
   if (mode === "disabled") {
     await visible(/temporarily unavailable/);
+    await page.getByRole("link", { name: /Recorded examples/ }).click();
+    await visible("Recorded benchmarks");
+    assert(page.url().endsWith("/lab#recorded"));
+    const refreshed = page.waitForResponse((r) => r.url() === url("analyses"));
+    await page.goBack();
+    await visible("Plan estimated");
+    const plan = await (await refreshed).json();
+    assert.equal(plan.mode, "estimated");
+    await save("analysis", plan, "estimate");
     await visit("/lab");
     await visible("Recorded benchmarks");
     assert.equal(await button("Start experiment").count(), 0);
@@ -249,13 +271,27 @@ try {
   await page.getByLabel("Outcome").selectOption("actual");
   await page.getByText(sql, { exact: true }).first().waitFor();
   await check("history");
+  if (!hosted) {
+    await page.getByLabel("Search saved results").fill(records[1]);
+    await page.getByLabel("Outcome").selectOption("");
+    await page.getByLabel("Result type").selectOption("experiment");
+    await page.locator('a[href="/history/' + records[1] + '"]').click();
+    await visible(/Cleanup verified/);
+    await page.getByText(/Measured trials and buffers/).click();
+    assert.equal(await page.locator("details tbody tr").count(), 40);
+  }
   for (const id of records) {
     await visit("/history");
     const row = page
       .locator("article.record")
       .filter({ has: page.locator('a[href="/history/' + id + '"]') });
     await row.getByRole("button", { name: "Delete record" }).click();
+    await click("Keep");
+    await row.getByRole("button", { name: "Delete record" }).click();
+    // Opening confirmation already hides the link used to locate the row.
+    // Wait for the mutation to finish before checking the refreshed list.
     await click("Confirm delete");
+    await button("Confirm delete").waitFor({ state: "detached" });
     await row.waitFor({ state: "detached" });
     await page
       .getByText(/No saved results yet|of \d+$/)
@@ -266,6 +302,12 @@ try {
         (await client.get(url("history/" + id), { headers })).status(),
         404,
       );
+  }
+  if (hosted) {
+    await page.reload();
+    await visible("No saved results yet");
+    await visit("/reports");
+    await visible("No saved results yet");
   }
   assert.deepEqual(errors, []);
   console.log(mode, "browser checks passed");
