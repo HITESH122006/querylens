@@ -1,0 +1,17 @@
+#!/bin/sh
+# Run serially on an idle standard lab with the production preview running.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+QUERYLENS_UAT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/querylens-reference.XXXXXX")
+export QUERYLENS_UAT_DIR
+docker compose exec -T worker python -m feasibility.export_catalog > "$QUERYLENS_UAT_DIR/schema.json"
+docker compose exec -T api python -c '
+import json, sys
+from feasibility.database import reader
+from feasibility.plan_extractor import explain
+
+with reader("baseline") as db:
+    print(json.dumps({q: explain(db, q, "profile") for q in json.load(sys.stdin)}))
+' < frontend/tests/uat/queries.json > "$QUERYLENS_UAT_DIR/plans.json"
+exec node frontend/tests/acceptance.mjs "$@"
