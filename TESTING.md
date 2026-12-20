@@ -411,3 +411,82 @@ python -m pytest -q backend/tests/test_platform.py -k "quotas_and_expiration or 
 scripts/verify-standard
 curl -fsS http://127.0.0.1:8000/api/v1/readiness
 ```
+
+## Phase 5A.1 user acceptance
+
+20 December 2026 · [coverage, SQL, defects and results](docs/QA_REPORT.md). The prior 311 automated tests and three added frontend cases passed. Browser checks are counted separately.
+
+Use the existing idle standard lab, pinned frontend dependencies and Google Chrome. Run serially from the repository root. The offline integration suite recreates only the disposable candidate. Service restarts discard volatile analysis and experiment state. Keep volumes, .lab and archived evidence. Record initial history count and digest without printing SQL or IDs. Repeat the check after restoration.
+
+```bash
+set -e
+git status --short --branch
+git merge-base --is-ancestor 144f376 HEAD
+docker compose ps
+scripts/verify-standard
+history_digest() {
+  curl -fsS -H 'X-QueryLens: 1' http://127.0.0.1:8000/api/v1/history |
+    python3 -c 'import hashlib,json,sys; rows=json.load(sys.stdin); print(len(rows),hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest())'
+}
+history_digest
+docker compose stop api worker
+scripts/lab -m pytest -q -s
+scripts/lab -m feasibility.audit native
+scripts/lab -m feasibility.audit verified
+scripts/lab -m feasibility.audit_phase2
+QUERYLENS_ENV=production scripts/api
+scripts/check-api
+docker compose exec -T api python -m pip check
+npm --prefix frontend ls --all
+npm --prefix frontend run lint
+(cd frontend && node_modules/.bin/prettier --check src tests vite.config.ts vitest.live.ts)
+npm --prefix frontend test
+(cd frontend && node_modules/.bin/tsc --noEmit)
+npm --prefix frontend run build
+npm --prefix frontend run test:live
+npm --prefix frontend run preview
+```
+
+Use a second terminal for the local Chrome checks. The scripts use fresh browser contexts. They save synthetic evidence to private temporary directories and delete only records they created. Keep screenshots, IDs, downloads and logs outside Git.
+
+```bash
+set -e
+curl -fsS http://127.0.0.1:4173/ | cmp - frontend/dist/index.html
+npm --prefix frontend run test:browser
+node frontend/tests/platform.mjs local
+scripts/check-acceptance
+scripts/verify-standard
+```
+
+[check-acceptance](scripts/check-acceptance) obtains a fresh catalog and separate reader profiles for the [24 SQL cases](frontend/tests/uat/queries.json) in a temporary directory. It then runs [Chrome](frontend/tests/acceptance.mjs). Supply one or more names to limit the browser work, e.g. `scripts/check-acceptance sql navigation`. The sections are `sql`, `recovery`, `navigation`, `escape`, `lab` and `visual`. The Lab section runs one job per family and recalculates statistics from raw samples. There is no required speedup. The visual section checks six local pages at six CSS sizes. Inspect its PNGs and A4 output as well as the platform exports. Wide numerical tables scroll locally. The estimate test checks the print event separately from PDF generation.
+
+For the optional real outage drill, keep a new SQL draft open in Workbench. Stop only the idle API with `docker compose stop api`. Submit and check the connection message, then open Overview in another tab. Always restore with `docker compose start --wait api`. Retry Overview and resubmit the preserved draft. The separate browser test also simulates failed requests without stopping any service.
+
+Stop only the preview you started. The Phase 5A.1 rehearsal always leaves public experiments disabled. Use the following in the first shell with the digest function. Restore the local profile even if the browser test fails.
+
+```bash
+set -e
+restore_querylens_local() {
+  scripts/rehearse stop
+  docker compose -f compose.yaml -f compose.hosted.yaml rm -f gateway
+  QUERYLENS_ENV=production scripts/api
+}
+(
+  trap restore_querylens_local EXIT
+  QUERYLENS_PUBLIC_EXPERIMENTS=false scripts/rehearse
+  docker compose -f compose.yaml -f compose.hosted.yaml ps
+  docker compose -f compose.yaml -f compose.hosted.yaml exec -T gateway nginx -t
+  curl -fsS --cacert .lab/tls/cert.pem -H 'X-QueryLens: 1' https://127.0.0.1:8443/api/v1/capabilities |
+    python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["profile"]=="hosted" and d["experiments"] is False'
+  node frontend/tests/platform.mjs disabled
+  scripts/verify-standard
+)
+scripts/verify-standard
+history_digest
+curl -fsS http://127.0.0.1:8000/api/v1/readiness
+docker compose ps
+git diff --exit-code 144f376 -- experiments
+git diff --check 144f376
+```
+
+Platform verification now waits for the inline delete confirmation to close before checking row removal. Reopening the hosted lists verifies persistence after both copies are removed. The test fails if the disabled profile offers live execution of experiments. The [report](docs/QA_REPORT.md) distinguishes the live measurements from archive views and lists outstanding manual coverage.

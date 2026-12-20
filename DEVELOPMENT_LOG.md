@@ -39,3 +39,10 @@
 3. Verified exports against actual responses, restarted the worker and API, recreated the API container and compared the two retained records with the downloads. Deleted only the test saves. Inspected Chrome A4 output and fixed the phone filter layout. A blocked inline font in the rehearsal led to separate Vite assets.
 4. The first hosted switch exposed a discrepancy between Compose configuration and runtime mounts. The SQLite endpoints were absent but Docker had carried the local history volume forward. Fixed the transition and startup checks in 55f0527. Verified actual tmpfs and private networking with the gate both enabled and disabled. Restored the named local history mount on returning to local operation.
 5. Integrated the six pages, storage repositories, archive, recovery and exports in 8bb9694. The [verification record](TESTING.md#phase-4-verification) covers 306 tests and local browser checks. Preserved the original benchmark records and added separate, clearly attributed rehearsal evidence. No push, public deployment or Phase 5 work.
+
+## Phase 5A.1 · 20 December 2026
+
+1. Verified the clean QA branch at 144f376 and recorded a 15-gate checklist before Chrome UAT. Reused the standard volume and compared pre/post manifests, catalogs and history. No generation or repeated Phase 0 performance study.
+2. Reproduced keyboard focus loss on a running query. Fixed Escape handling after button submission in 6b7398a. Corrected narrow editor and report layouts, empty-state guidance and proxy outage feedback in 58d7fe3.
+3. Added the serial browser suite and filtered [trial timings](docs/verification/phase5a1/trials.csv) in 06244b2. Checked all eight examples, 24 independently profiled custom queries, four candidate families and 36 local screen configurations. Fixed a premature deletion assertion exposed by hosted reload.
+4. Passed 314 automated tests, three archived audits, static checks, build and browser runs. Confirmed private HTTPS isolation with experiments disabled and restored local services. [Acceptance report](docs/QA_REPORT.md) records the limits and decision. No push, merge, deployment or Phase 5B implementation.
