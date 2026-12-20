@@ -490,6 +490,9 @@ header {
   border: 1px solid #3b3459;
   justify-content: space-between;
 }
+.editor {
+  --editor-height: 144px;
+}
 .editor .error {
   margin: 0;
   border-radius: 0 0 10px 10px;
@@ -1361,6 +1364,12 @@ button[aria-pressed="true"]:not(.tabs button),
   }
 }
 
+@media (max-width: 380px) {
+  .editor {
+    /* Six wrapped lines of the default query plus Monaco padding. */
+    --editor-height: 164px;
+  }
+}
 @media (max-width: 560px) {
   .schema table thead {
     position: absolute;
@@ -1515,6 +1524,10 @@ progress {
 .report th,
 .report td {
   padding: 10px;
+}
+.report td {
+  /* Let wide tables scroll without splitting a path or a decimal. */
+  overflow-wrap: normal;
 }
 @media (max-width: 600px) {
   .filters,

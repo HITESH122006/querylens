@@ -57,7 +57,9 @@ async function request<T>(
       data?.message ??
         (response.status === 429
           ? "Service busy. Wait a moment and retry."
-          : "The API returned an unexpected response."),
+          : response.status >= 500
+            ? "Service unavailable. Check the API connection."
+            : "The API returned an unexpected response."),
       data?.code ?? "unexpected",
     );
   return data;

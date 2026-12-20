@@ -225,3 +225,29 @@ it("explains an offline API", async () => {
     /Cannot reach/,
   );
 });
+it("explains a proxy outage and preserves structured API errors", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockResolvedValueOnce(reply({ message: "Query timed out" }, 504)),
+  );
+  const signal = new AbortController().signal;
+  await expect(api.datasets(signal)).rejects.toThrow(
+    /Check the API connection/,
+  );
+  await expect(api.datasets(signal)).rejects.toThrow("Query timed out");
+});
+it("explains disabled analysis when the editor contains only whitespace", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(estimate)));
+  workbench();
+  await screen.findByText("Plan estimated");
+  fireEvent.change(await screen.findByLabelText("SQL query"), {
+    target: { value: "  " },
+  });
+  expect(screen.getByText("Enter a SELECT to enable analysis")).toBeVisible();
+  for (const name of ["Validate", "Estimate", "Run actual"])
+    expect(screen.getByRole("button", { name })).toBeDisabled();
+  expect(screen.queryByText("Node inspector")).toBeNull();
+});

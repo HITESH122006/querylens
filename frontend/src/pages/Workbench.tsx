@@ -254,7 +254,7 @@ export function Workbench({
         </div>
         <Suspense
           fallback={
-            <div className="h-[148px] p-6">
+            <div className="p-6" style={{ height: "var(--editor-height)" }}>
               <Loading label="Loading SQL editor" />
             </div>
           }
@@ -288,6 +288,8 @@ export function Workbench({
               </>
             ) : blocked ? (
               "Analysis paused"
+            ) : !sql.trim() ? (
+              "Enter a SELECT to enable analysis"
             ) : (
               <>
                 {cancelled && <span>Cancelled · </span>}

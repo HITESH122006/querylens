@@ -32,7 +32,7 @@ export default function SqlEditor({
 }) {
   return (
     <Editor
-      height={expanded ? "45vh" : 144}
+      height={expanded ? "45vh" : "var(--editor-height)"}
       language="pgsql"
       theme="querylens"
       value={value}
