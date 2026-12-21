@@ -1,0 +1,1354 @@
+{
+  "scale": "standard",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "chrome": "159.0.8154.108",
+  "requests": [
+    "/",
+    "/assets/index-BN05l5xb.js",
+    "/assets/index-CWwB29e1.css",
+    "/assets/worker-8K5AFuhr.js",
+    "/assets/pg-parser-C-Cs8WBe.js",
+    "/assets/pglite-BFNLEMlP.wasm",
+    "/assets/initdb-D0Jz49v4.wasm",
+    "/assets/pglite-Nhgtrg8E.data",
+    "/assets/pg-parser-D0eMfEo9.wasm",
+    "/assets/worker-8K5AFuhr.js",
+    "/assets/pg-parser-C-Cs8WBe.js",
+    "/assets/pglite-BFNLEMlP.wasm",
+    "/assets/initdb-D0Jz49v4.wasm",
+    "/assets/pglite-Nhgtrg8E.data",
+    "/assets/pg-parser-D0eMfEo9.wasm"
+  ],
+  "responses": [
+    {
+      "path": "/",
+      "status": 200,
+      "mime": "text/html",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/index-CWwB29e1.css",
+      "status": 200,
+      "mime": "text/css",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/index-BN05l5xb.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/worker-8K5AFuhr.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-C-Cs8WBe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-BFNLEMlP.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/initdb-D0Jz49v4.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-Nhgtrg8E.data",
+      "status": 200,
+      "mime": "",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-D0eMfEo9.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/worker-8K5AFuhr.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-C-Cs8WBe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-BFNLEMlP.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/initdb-D0Jz49v4.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-Nhgtrg8E.data",
+      "status": 200,
+      "mime": "",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-D0eMfEo9.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    }
+  ],
+  "errors": [],
+  "rejected": [],
+  "examples": {
+    "simple": {
+      "sql": "SELECT id,name FROM categories",
+      "trials": [
+        {
+          "ms": 1.1000000089406967,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 25
+        },
+        {
+          "ms": 0.8999999910593033,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 25
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 25
+        },
+        {
+          "ms": 0.6000000089406967,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 25
+        },
+        {
+          "ms": 0.5,
+          "execution": 0,
+          "planning": 0,
+          "rows": 25
+        }
+      ],
+      "stats": {
+        "median": 0.6000000089406967,
+        "iqr": 0.29999999701976776,
+        "min": 0.5,
+        "max": 1.1000000089406967
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "lookup": {
+      "sql": "SELECT id,price FROM products WHERE id=42",
+      "trials": [
+        {
+          "ms": 0.5,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.3999999910593033,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.3999999910593033,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0.1,
+          "rows": 1
+        }
+      ],
+      "stats": {
+        "median": 0.5,
+        "iqr": 0.20000000298023224,
+        "min": 0.3999999910593033,
+        "max": 0.5999999940395355
+      },
+      "operations": [
+        "Index Scan"
+      ]
+    },
+    "selective": {
+      "sql": "SELECT id,amount FROM orders WHERE customer_id=814",
+      "trials": [
+        {
+          "ms": 7.200000002980232,
+          "execution": 3.3,
+          "planning": 0,
+          "rows": 9
+        },
+        {
+          "ms": 6.9000000059604645,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 9
+        },
+        {
+          "ms": 6.700000002980232,
+          "execution": 3,
+          "planning": 0,
+          "rows": 9
+        },
+        {
+          "ms": 6.699999988079071,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 9
+        },
+        {
+          "ms": 6.5999999940395355,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 9
+        }
+      ],
+      "stats": {
+        "median": 6.700000002980232,
+        "iqr": 0.20000001788139343,
+        "min": 6.5999999940395355,
+        "max": 7.200000002980232
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "empty": {
+      "sql": "SELECT id FROM orders WHERE customer_id=1000001",
+      "trials": [
+        {
+          "ms": 6.5,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 0
+        },
+        {
+          "ms": 6.600000008940697,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 0
+        },
+        {
+          "ms": 6.800000011920929,
+          "execution": 3.1,
+          "planning": 0.1,
+          "rows": 0
+        },
+        {
+          "ms": 6.5999999940395355,
+          "execution": 3.1,
+          "planning": 0,
+          "rows": 0
+        },
+        {
+          "ms": 6.700000002980232,
+          "execution": 3,
+          "planning": 0.1,
+          "rows": 0
+        }
+      ],
+      "stats": {
+        "median": 6.600000008940697,
+        "iqr": 0.10000000894069672,
+        "min": 6.5,
+        "max": 6.800000011920929
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "broad": {
+      "sql": "SELECT id FROM orders WHERE status='paid'",
+      "trials": [
+        {
+          "ms": 33.70000000298023,
+          "execution": 32.7,
+          "planning": 0,
+          "rows": 88000
+        },
+        {
+          "ms": 29.200000002980232,
+          "execution": 28,
+          "planning": 0.1,
+          "rows": 88000
+        },
+        {
+          "ms": 29.099999994039536,
+          "execution": 28,
+          "planning": 0,
+          "rows": 88000
+        },
+        {
+          "ms": 28.599999994039536,
+          "execution": 27.8,
+          "planning": 0,
+          "rows": 88000
+        },
+        {
+          "ms": 29.200000002980232,
+          "execution": 28.2,
+          "planning": 0,
+          "rows": 88000
+        }
+      ],
+      "stats": {
+        "median": 29.200000002980232,
+        "iqr": 0.10000000894069672,
+        "min": 28.599999994039536,
+        "max": 33.70000000298023
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "correlated": {
+      "sql": "SELECT id FROM orders WHERE status='refunded' AND refunded=TRUE",
+      "trials": [
+        {
+          "ms": 5.200000002980232,
+          "execution": 4.1,
+          "planning": 0.1,
+          "rows": 2000
+        },
+        {
+          "ms": 5,
+          "execution": 4.1,
+          "planning": 0,
+          "rows": 2000
+        },
+        {
+          "ms": 4.699999988079071,
+          "execution": 4.1,
+          "planning": 0,
+          "rows": 2000
+        },
+        {
+          "ms": 4.700000002980232,
+          "execution": 4.2,
+          "planning": 0,
+          "rows": 2000
+        },
+        {
+          "ms": 4.899999991059303,
+          "execution": 4.1,
+          "planning": 0,
+          "rows": 2000
+        }
+      ],
+      "stats": {
+        "median": 4.899999991059303,
+        "iqr": 0.29999999701976776,
+        "min": 4.699999988079071,
+        "max": 5.200000002980232
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "nulls": {
+      "sql": "SELECT city,email FROM customers WHERE city IS NULL",
+      "trials": [
+        {
+          "ms": 1.2999999970197678,
+          "execution": 0.6,
+          "planning": 0.1,
+          "rows": 1111
+        },
+        {
+          "ms": 1.199999988079071,
+          "execution": 0.7,
+          "planning": 0,
+          "rows": 1111
+        },
+        {
+          "ms": 1.0999999940395355,
+          "execution": 0.6,
+          "planning": 0,
+          "rows": 1111
+        },
+        {
+          "ms": 1.1000000089406967,
+          "execution": 0.6,
+          "planning": 0,
+          "rows": 1111
+        },
+        {
+          "ms": 1.1000000089406967,
+          "execution": 0.7,
+          "planning": 0,
+          "rows": 1111
+        }
+      ],
+      "stats": {
+        "median": 1.1000000089406967,
+        "iqr": 0.09999997913837433,
+        "min": 1.0999999940395355,
+        "max": 1.2999999970197678
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "date": {
+      "sql": "SELECT id,amount FROM orders WHERE created_on='2023-01-01'",
+      "trials": [
+        {
+          "ms": 0.7000000029802322,
+          "execution": 0,
+          "planning": 0.1,
+          "rows": 19
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 19
+        },
+        {
+          "ms": 0.5,
+          "execution": 0,
+          "planning": 0,
+          "rows": 19
+        },
+        {
+          "ms": 0.699999988079071,
+          "execution": 0,
+          "planning": 0,
+          "rows": 19
+        },
+        {
+          "ms": 0.4000000059604645,
+          "execution": 0,
+          "planning": 0,
+          "rows": 19
+        }
+      ],
+      "stats": {
+        "median": 0.5999999940395355,
+        "iqr": 0.19999998807907104,
+        "min": 0.4000000059604645,
+        "max": 0.7000000029802322
+      },
+      "operations": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan"
+      ]
+    },
+    "range": {
+      "sql": "SELECT id,created_on FROM orders WHERE created_on>='2023-01-01' AND created_on<'2024-01-01'",
+      "trials": [
+        {
+          "ms": 3.4000000059604645,
+          "execution": 2.3,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 2.9000000059604645,
+          "execution": 2.1,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 2.7999999970197678,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 2.7999999970197678,
+          "execution": 2,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 2.6000000089406967,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 4862
+        }
+      ],
+      "stats": {
+        "median": 2.7999999970197678,
+        "iqr": 0.10000000894069672,
+        "min": 2.6000000089406967,
+        "max": 3.4000000059604645
+      },
+      "operations": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan"
+      ]
+    },
+    "year": {
+      "sql": "SELECT id,created_on FROM orders WHERE EXTRACT(YEAR FROM created_on)=2023",
+      "trials": [
+        {
+          "ms": 10.799999997019768,
+          "execution": 9.7,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 9.900000005960464,
+          "execution": 9,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 10,
+          "execution": 9.1,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 10,
+          "execution": 9,
+          "planning": 0,
+          "rows": 4862
+        },
+        {
+          "ms": 9.900000005960464,
+          "execution": 9,
+          "planning": 0,
+          "rows": 4862
+        }
+      ],
+      "stats": {
+        "median": 10,
+        "iqr": 0.09999999403953552,
+        "min": 9.900000005960464,
+        "max": 10.799999997019768
+      },
+      "operations": [
+        "Seq Scan"
+      ]
+    },
+    "ordered": {
+      "sql": "SELECT id,name FROM products ORDER BY price DESC,id LIMIT 15",
+      "trials": [
+        {
+          "ms": 3.8999999910593033,
+          "execution": 2.2,
+          "planning": 0,
+          "rows": 15
+        },
+        {
+          "ms": 3.6000000089406967,
+          "execution": 2.3,
+          "planning": 0,
+          "rows": 15
+        },
+        {
+          "ms": 3.2999999970197678,
+          "execution": 2,
+          "planning": 0,
+          "rows": 15
+        },
+        {
+          "ms": 3.2999999970197678,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 15
+        },
+        {
+          "ms": 3.300000011920929,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 15
+        }
+      ],
+      "stats": {
+        "median": 3.300000011920929,
+        "iqr": 0.30000001192092896,
+        "min": 3.2999999970197678,
+        "max": 3.8999999910593033
+      },
+      "operations": [
+        "Seq Scan",
+        "Sort"
+      ]
+    },
+    "aggregate": {
+      "sql": "SELECT min(price),max(price),avg(price) FROM products",
+      "trials": [
+        {
+          "ms": 3.2999999970197678,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 2.7000000029802322,
+          "execution": 1.8,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 2.7999999970197678,
+          "execution": 1.8,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 2.6000000089406967,
+          "execution": 1.7,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 2.8999999910593033,
+          "execution": 1.9,
+          "planning": 0,
+          "rows": 1
+        }
+      ],
+      "stats": {
+        "median": 2.7999999970197678,
+        "iqr": 0.19999998807907104,
+        "min": 2.6000000089406967,
+        "max": 3.2999999970197678
+      },
+      "operations": [
+        "Aggregate",
+        "Seq Scan"
+      ]
+    },
+    "group": {
+      "sql": "SELECT status,count(*) FROM orders GROUP BY status HAVING count(*)>100",
+      "trials": [
+        {
+          "ms": 48.599999994039536,
+          "execution": 36.6,
+          "planning": 0.1,
+          "rows": 3
+        },
+        {
+          "ms": 48.599999994039536,
+          "execution": 36.6,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 48.5,
+          "execution": 36.6,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 48.20000000298023,
+          "execution": 36.3,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 48,
+          "execution": 36.3,
+          "planning": 0,
+          "rows": 3
+        }
+      ],
+      "stats": {
+        "median": 48.5,
+        "iqr": 0.3999999910593033,
+        "min": 48,
+        "max": 48.599999994039536
+      },
+      "operations": [
+        "Aggregate",
+        "Seq Scan"
+      ]
+    },
+    "revenue": {
+      "sql": "SELECT status,sum(amount) FROM shop.orders GROUP BY status ORDER BY status",
+      "trials": [
+        {
+          "ms": 55.1000000089407,
+          "execution": 40.2,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 56.400000005960464,
+          "execution": 41,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 55.8999999910593,
+          "execution": 40.5,
+          "planning": 0.1,
+          "rows": 3
+        },
+        {
+          "ms": 55,
+          "execution": 40.1,
+          "planning": 0,
+          "rows": 3
+        },
+        {
+          "ms": 54.599999994039536,
+          "execution": 39.8,
+          "planning": 0,
+          "rows": 3
+        }
+      ],
+      "stats": {
+        "median": 55.1000000089407,
+        "iqr": 0.8999999910593033,
+        "min": 54.599999994039536,
+        "max": 56.400000005960464
+      },
+      "operations": [
+        "Aggregate",
+        "Seq Scan",
+        "Sort"
+      ]
+    },
+    "pointJoin": {
+      "sql": "SELECT o.id,c.city FROM orders o INNER JOIN customers c ON c.id=o.customer_id WHERE o.id=12",
+      "trials": [
+        {
+          "ms": 1.0999999940395355,
+          "execution": 0,
+          "planning": 0.1,
+          "rows": 1
+        },
+        {
+          "ms": 0.7999999970197678,
+          "execution": 0,
+          "planning": 0.1,
+          "rows": 1
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 1
+        },
+        {
+          "ms": 0.699999988079071,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 1
+        }
+      ],
+      "stats": {
+        "median": 0.699999988079071,
+        "iqr": 0.20000000298023224,
+        "min": 0.5999999940395355,
+        "max": 1.0999999940395355
+      },
+      "operations": [
+        "Index Scan",
+        "Nested Loop"
+      ]
+    },
+    "join": {
+      "sql": "SELECT c.id,p.name FROM categories c JOIN products p ON p.category_id=c.id",
+      "trials": [
+        {
+          "ms": 3.7999999970197678,
+          "execution": 3,
+          "planning": 0,
+          "rows": 5000
+        },
+        {
+          "ms": 3.7000000029802322,
+          "execution": 3,
+          "planning": 0,
+          "rows": 5000
+        },
+        {
+          "ms": 3.7999999970197678,
+          "execution": 3,
+          "planning": 0,
+          "rows": 5000
+        },
+        {
+          "ms": 3.7000000029802322,
+          "execution": 2.9,
+          "planning": 0,
+          "rows": 5000
+        },
+        {
+          "ms": 3.7000000029802322,
+          "execution": 2.9,
+          "planning": 0.1,
+          "rows": 5000
+        }
+      ],
+      "stats": {
+        "median": 3.7000000029802322,
+        "iqr": 0.09999999403953552,
+        "min": 3.7000000029802322,
+        "max": 3.7999999970197678
+      },
+      "operations": [
+        "Hash Join",
+        "Seq Scan"
+      ]
+    },
+    "multi": {
+      "sql": "SELECT c.name,count(*) FROM order_items i JOIN products p ON i.product_id=p.id JOIN categories c ON c.id=p.category_id GROUP BY c.name ORDER BY c.name",
+      "trials": [
+        {
+          "ms": 145.5,
+          "execution": 112.5,
+          "planning": 0.1,
+          "rows": 25
+        },
+        {
+          "ms": 144.59999999403954,
+          "execution": 111.9,
+          "planning": 0.2,
+          "rows": 25
+        },
+        {
+          "ms": 145.09999999403954,
+          "execution": 112.8,
+          "planning": 0.2,
+          "rows": 25
+        },
+        {
+          "ms": 144.70000000298023,
+          "execution": 112.2,
+          "planning": 0.2,
+          "rows": 25
+        },
+        {
+          "ms": 144.59999999403954,
+          "execution": 112,
+          "planning": 0.2,
+          "rows": 25
+        }
+      ],
+      "stats": {
+        "median": 144.70000000298023,
+        "iqr": 0.5,
+        "min": 144.59999999403954,
+        "max": 145.5
+      },
+      "operations": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ]
+    },
+    "lines": {
+      "sql": "SELECT i.id,p.name FROM order_items i INNER JOIN products p ON p.id=i.product_id WHERE i.id BETWEEN 2 AND 8",
+      "trials": [
+        {
+          "ms": 1.2000000029802322,
+          "execution": 0,
+          "planning": 0,
+          "rows": 7
+        },
+        {
+          "ms": 0.7999999970197678,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 7
+        },
+        {
+          "ms": 0.7000000029802322,
+          "execution": 0,
+          "planning": 0,
+          "rows": 7
+        },
+        {
+          "ms": 0.7000000029802322,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 7
+        },
+        {
+          "ms": 0.5999999940395355,
+          "execution": 0,
+          "planning": 0,
+          "rows": 7
+        }
+      ],
+      "stats": {
+        "median": 0.7000000029802322,
+        "iqr": 0.09999999403953552,
+        "min": 0.5999999940395355,
+        "max": 1.2000000029802322
+      },
+      "operations": [
+        "Index Scan",
+        "Nested Loop"
+      ]
+    },
+    "primary": {
+      "sql": "SELECT id FROM orders ORDER BY id LIMIT 10",
+      "trials": [
+        {
+          "ms": 0.4000000059604645,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 10
+        },
+        {
+          "ms": 0.3999999910593033,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 10
+        },
+        {
+          "ms": 0.5,
+          "execution": 0,
+          "planning": 0.1,
+          "rows": 10
+        },
+        {
+          "ms": 0.5,
+          "execution": 0.1,
+          "planning": 0,
+          "rows": 10
+        },
+        {
+          "ms": 0.4000000059604645,
+          "execution": 0,
+          "planning": 0,
+          "rows": 10
+        }
+      ],
+      "stats": {
+        "median": 0.4000000059604645,
+        "iqr": 0.09999999403953552,
+        "min": 0.3999999910593033,
+        "max": 0.5
+      },
+      "operations": [
+        "Index Only Scan"
+      ]
+    }
+  },
+  "rss": [
+    {
+      "phase": "before",
+      "ms": 5,
+      "kib": 301472,
+      "processes": 5
+    },
+    {
+      "phase": "init",
+      "ms": 261,
+      "kib": 726160,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 510,
+      "kib": 1276512,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 761,
+      "kib": 1577456,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 1010,
+      "kib": 1618688,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 1266,
+      "kib": 1673424,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 1513,
+      "kib": 1694752,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 1768,
+      "kib": 1735552,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 2015,
+      "kib": 1769952,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 2266,
+      "kib": 1770688,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 2517,
+      "kib": 1770736,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 2769,
+      "kib": 1758976,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 3018,
+      "kib": 1681392,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 3268,
+      "kib": 1662672,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 3519,
+      "kib": 1668672,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 3772,
+      "kib": 1657280,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 4021,
+      "kib": 1645344,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 4272,
+      "kib": 1647648,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 4522,
+      "kib": 1648064,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 4773,
+      "kib": 894160,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 5025,
+      "kib": 1365552,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 5274,
+      "kib": 1471712,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 5525,
+      "kib": 1652176,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 5776,
+      "kib": 1698720,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 6027,
+      "kib": 1693344,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 6279,
+      "kib": 1729264,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 6534,
+      "kib": 1724496,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 6780,
+      "kib": 1748320,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 7031,
+      "kib": 1748384,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 7282,
+      "kib": 1747488,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 7534,
+      "kib": 1760112,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 7585,
+      "kib": 1782000,
+      "processes": 7
+    }
+  ],
+  "first": {
+    "start": 26.799999997019768,
+    "load": 24.5,
+    "ready": 2755.3999999910593,
+    "firstQuery": 2762,
+    "firstMs": 6.600000008940697,
+    "firstRows": [
+      [
+        42,
+        "139.61"
+      ]
+    ],
+    "initMs": 2728.5,
+    "init": {
+      "scale": "standard",
+      "manifest": {
+        "seed": 20261219,
+        "counts": {
+          "categories": 25,
+          "products": 5000,
+          "customers": 10000,
+          "orders": 100000,
+          "order_items": 300000
+        },
+        "rows": 415025,
+        "distribution": {
+          "hot": 20013,
+          "undated": 2702,
+          "paid": 88000,
+          "inconsistent": 0
+        },
+        "indexes": [
+          "categories_name_key",
+          "categories_pkey",
+          "customers_email_key",
+          "customers_pkey",
+          "order_items_pkey",
+          "orders_date",
+          "orders_pkey",
+          "products_pkey"
+        ]
+      },
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+      "clockStepMs": 0.09999999403953552,
+      "assetMs": 172.79999999701977,
+      "engineMs": 441.20000000298023,
+      "preparationMs": 2088.7000000029802,
+      "readyMs": 2529.9000000059605,
+      "parserHeapBytes": 17956864
+    },
+    "isolated": false,
+    "heap": 1744081,
+    "assets": [
+      {
+        "path": "/",
+        "ms": 24.5,
+        "transfer": 1319,
+        "encoded": 1019,
+        "decoded": 2237
+      },
+      {
+        "path": "/assets/index-BN05l5xb.js",
+        "ms": 9.699999988079071,
+        "transfer": 1952,
+        "encoded": 1652,
+        "decoded": 3391
+      },
+      {
+        "path": "/assets/index-CWwB29e1.css",
+        "ms": 9.700000002980232,
+        "transfer": 892,
+        "encoded": 592,
+        "decoded": 1079
+      },
+      {
+        "path": "/assets/worker-8K5AFuhr.js",
+        "ms": 4.300000011920929,
+        "transfer": 147544,
+        "encoded": 147244,
+        "decoded": 539930
+      },
+      {
+        "path": "/assets/pg-parser-C-Cs8WBe.js",
+        "ms": 2.2000000029802322,
+        "transfer": 16110,
+        "encoded": 15810,
+        "decoded": 39471
+      },
+      {
+        "path": "/assets/initdb-D0Jz49v4.wasm",
+        "ms": 9.600000008940697,
+        "transfer": 131742,
+        "encoded": 131442,
+        "decoded": 299102
+      },
+      {
+        "path": "/assets/pglite-Nhgtrg8E.data",
+        "ms": 98.90000000596046,
+        "transfer": 2143012,
+        "encoded": 2142712,
+        "decoded": 6298042
+      },
+      {
+        "path": "/assets/pglite-BFNLEMlP.wasm",
+        "ms": 167.5,
+        "transfer": 3431297,
+        "encoded": 3430997,
+        "decoded": 9465583
+      },
+      {
+        "path": "/assets/pg-parser-D0eMfEo9.wasm",
+        "ms": 30.700000002980232,
+        "transfer": 353871,
+        "encoded": 353571,
+        "decoded": 1781351
+      }
+    ],
+    "heartbeat": {
+      "ticks": 54,
+      "maxGap": 51.3999999910593,
+      "blocks": 0
+    }
+  },
+  "hashes": {
+    "categories": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939",
+    "products": "61462c117ff4a827fce528315db5f95f3d0546daac39bd6e43ddf60046d98efa",
+    "customers": "91341d1322d14b2e2c61199ff35bbb815a52a0b9e65df4b7c316b39730e4c8f4",
+    "orders": "5d043aa1be2dfa1888e037411669a3a3343c279248a1266259688130f6d69848",
+    "order_items": "d7fcc5fe688d22df32c244784a98cd77dc86353bea4ed4724bbca2381457edec"
+  },
+  "series": {
+    "ticks": 91,
+    "maxGap": 51.79999999701977,
+    "blocks": 0
+  },
+  "reset": {
+    "ms": 2728,
+    "initMs": 2721.8999999910593,
+    "readyMs": 2522.5,
+    "rows": [
+      [
+        42,
+        "139.61"
+      ]
+    ],
+    "heap": 2761932,
+    "hashes": {
+      "categories": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939",
+      "products": "61462c117ff4a827fce528315db5f95f3d0546daac39bd6e43ddf60046d98efa",
+      "customers": "91341d1322d14b2e2c61199ff35bbb815a52a0b9e65df4b7c316b39730e4c8f4",
+      "orders": "5d043aa1be2dfa1888e037411669a3a3343c279248a1266259688130f6d69848",
+      "order_items": "d7fcc5fe688d22df32c244784a98cd77dc86353bea4ed4724bbca2381457edec"
+    }
+  },
+  "heartbeat": {
+    "ticks": 149,
+    "maxGap": 51.79999999701977,
+    "blocks": 0
+  },
+  "completed": true
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QueryLens · PGlite feasibility</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>QueryLens</strong><span>5B.2 / browser experiment</span>
+      </header>
+      <h1>PostgreSQL in a worker</h1>
+      <p>
+        Temporary shop data. Reset and cancellation discard the entire database.
+        Choose Initialize after cancelling.
+      </p>
+      <div class="row">
+        <label
+          >Rows
+          <select id="scale">
+            <option value="small">10,400</option>
+            <option value="representative" selected>83,025</option>
+            <option value="standard">415,025</option>
+          </select></label
+        >
+        <button id="init">Initialize</button><button id="reset">Reset</button>
+        <button id="cancel">Cancel</button>
+      </div>
+      <label for="sql">Shop SELECT · up to 100 preview rows</label>
+      <textarea id="sql" maxlength="8192" spellcheck="false">
+SELECT id, amount FROM orders WHERE customer_id = 814</textarea>
+      <button id="execute">Run query and both plans</button>
+      <h2>Controlled comparisons</h2>
+      <p>
+        Independent of the editor. A and B create an index on a disposable copy.
+        Disabled at full scale. Timings are browser measurements. A zero may
+        reflect clock resolution.
+      </p>
+      <div class="row">
+        <select id="example" aria-label="Comparison">
+          <option value="A">A · Customer index</option>
+          <option value="B">B · Status index</option>
+          <option value="C">C · Date range rewrite</option>
+        </select>
+        <button id="compare">Compare with baseline</button>
+      </div>
+      <div class="row">
+        <strong id="status" role="status">Initialize to begin</strong
+        ><span id="pulse"></span>
+      </div>
+      <pre id="output" tabindex="0" aria-label="Results and raw JSON"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

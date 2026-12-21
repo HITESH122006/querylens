@@ -1,0 +1,695 @@
+{
+  "scale": "representative",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "chrome": "159.0.8154.108",
+  "requests": [
+    "/",
+    "/assets/index-BN05l5xb.js",
+    "/assets/index-CWwB29e1.css",
+    "/assets/worker-8K5AFuhr.js",
+    "/assets/pg-parser-C-Cs8WBe.js",
+    "/assets/pglite-BFNLEMlP.wasm",
+    "/assets/initdb-D0Jz49v4.wasm",
+    "/assets/pglite-Nhgtrg8E.data",
+    "/assets/pg-parser-D0eMfEo9.wasm",
+    "/assets/worker-8K5AFuhr.js",
+    "/assets/pg-parser-C-Cs8WBe.js",
+    "/assets/pglite-BFNLEMlP.wasm",
+    "/assets/initdb-D0Jz49v4.wasm",
+    "/assets/pglite-Nhgtrg8E.data",
+    "/assets/pg-parser-D0eMfEo9.wasm",
+    "/assets/worker-8K5AFuhr.js",
+    "/assets/pg-parser-C-Cs8WBe.js",
+    "/assets/pglite-BFNLEMlP.wasm",
+    "/assets/initdb-D0Jz49v4.wasm",
+    "/assets/pglite-Nhgtrg8E.data",
+    "/assets/pg-parser-D0eMfEo9.wasm"
+  ],
+  "responses": [
+    {
+      "path": "/",
+      "status": 200,
+      "mime": "text/html",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/index-CWwB29e1.css",
+      "status": 200,
+      "mime": "text/css",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/index-BN05l5xb.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/worker-8K5AFuhr.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-C-Cs8WBe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-BFNLEMlP.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/initdb-D0Jz49v4.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-Nhgtrg8E.data",
+      "status": 200,
+      "mime": "",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-D0eMfEo9.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/worker-8K5AFuhr.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-C-Cs8WBe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-BFNLEMlP.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-Nhgtrg8E.data",
+      "status": 200,
+      "mime": "",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/initdb-D0Jz49v4.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-D0eMfEo9.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/worker-8K5AFuhr.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-C-Cs8WBe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-BFNLEMlP.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/initdb-D0Jz49v4.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pglite-Nhgtrg8E.data",
+      "status": 200,
+      "mime": "",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    },
+    {
+      "path": "/assets/pg-parser-D0eMfEo9.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "encoding": "gzip",
+      "coop": null,
+      "coep": null
+    }
+  ],
+  "errors": [],
+  "rejected": [],
+  "examples": {
+    "multi": {
+      "sql": "SELECT c.name,count(*) FROM order_items i JOIN products p ON i.product_id=p.id JOIN categories c ON c.id=p.category_id GROUP BY c.name ORDER BY c.name",
+      "trials": [
+        {
+          "ms": 32.099999994039536,
+          "execution": 23.7,
+          "planning": 0.2,
+          "rows": 25
+        },
+        {
+          "ms": 31,
+          "execution": 23.1,
+          "planning": 0.1,
+          "rows": 25
+        },
+        {
+          "ms": 30.299999997019768,
+          "execution": 22.6,
+          "planning": 0.2,
+          "rows": 25
+        },
+        {
+          "ms": 29.900000005960464,
+          "execution": 22.7,
+          "planning": 0.1,
+          "rows": 25
+        },
+        {
+          "ms": 29.799999997019768,
+          "execution": 22.7,
+          "planning": 0.1,
+          "rows": 25
+        }
+      ],
+      "stats": {
+        "median": 30.299999997019768,
+        "iqr": 1.0999999940395355,
+        "min": 29.799999997019768,
+        "max": 32.099999994039536
+      },
+      "operations": [
+        "Aggregate",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ]
+    }
+  },
+  "rss": [
+    {
+      "phase": "before",
+      "ms": 5,
+      "kib": 303600,
+      "processes": 5
+    },
+    {
+      "phase": "init",
+      "ms": 260,
+      "kib": 727312,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 511,
+      "kib": 1160672,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 762,
+      "kib": 1453440,
+      "processes": 7
+    },
+    {
+      "phase": "init",
+      "ms": 1013,
+      "kib": 1554880,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 1263,
+      "kib": 1203616,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 1513,
+      "kib": 1228512,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 1763,
+      "kib": 1269216,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 2015,
+      "kib": 1464736,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 2264,
+      "kib": 1649648,
+      "processes": 7
+    },
+    {
+      "phase": "queries",
+      "ms": 2515,
+      "kib": 1674720,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 2766,
+      "kib": 1001328,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 3019,
+      "kib": 1466656,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 3269,
+      "kib": 1635952,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 3522,
+      "kib": 1552832,
+      "processes": 7
+    },
+    {
+      "phase": "reset",
+      "ms": 3762,
+      "kib": 1583712,
+      "processes": 7
+    }
+  ],
+  "first": {
+    "start": 22.700000002980232,
+    "load": 20.5,
+    "ready": 1104.6000000089407,
+    "firstQuery": 1112.300000011921,
+    "firstMs": 7.700000002980232,
+    "firstRows": [
+      [
+        42,
+        "139.61"
+      ]
+    ],
+    "initMs": 1081.7000000029802,
+    "init": {
+      "scale": "representative",
+      "manifest": {
+        "seed": 20261219,
+        "counts": {
+          "categories": 25,
+          "products": 1000,
+          "customers": 2000,
+          "orders": 20000,
+          "order_items": 60000
+        },
+        "rows": 83025,
+        "distribution": {
+          "hot": 4011,
+          "undated": 540,
+          "paid": 17600,
+          "inconsistent": 0
+        },
+        "indexes": [
+          "categories_name_key",
+          "categories_pkey",
+          "customers_email_key",
+          "customers_pkey",
+          "order_items_pkey",
+          "orders_date",
+          "orders_pkey",
+          "products_pkey"
+        ]
+      },
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+      "clockStepMs": 0.09999999403953552,
+      "assetMs": 169.70000000298023,
+      "engineMs": 443.5,
+      "preparationMs": 442.8999999910593,
+      "readyMs": 886.3999999910593,
+      "parserHeapBytes": 17956864
+    },
+    "isolated": false,
+    "heap": 1791401,
+    "assets": [
+      {
+        "path": "/",
+        "ms": 20.5,
+        "transfer": 1319,
+        "encoded": 1019,
+        "decoded": 2237
+      },
+      {
+        "path": "/assets/index-BN05l5xb.js",
+        "ms": 3.5,
+        "transfer": 1952,
+        "encoded": 1652,
+        "decoded": 3391
+      },
+      {
+        "path": "/assets/index-CWwB29e1.css",
+        "ms": 3.5999999940395355,
+        "transfer": 892,
+        "encoded": 592,
+        "decoded": 1079
+      },
+      {
+        "path": "/assets/worker-8K5AFuhr.js",
+        "ms": 5.0999999940395355,
+        "transfer": 147544,
+        "encoded": 147244,
+        "decoded": 539930
+      },
+      {
+        "path": "/assets/pg-parser-C-Cs8WBe.js",
+        "ms": 2,
+        "transfer": 16110,
+        "encoded": 15810,
+        "decoded": 39471
+      },
+      {
+        "path": "/assets/initdb-D0Jz49v4.wasm",
+        "ms": 8.299999997019768,
+        "transfer": 131742,
+        "encoded": 131442,
+        "decoded": 299102
+      },
+      {
+        "path": "/assets/pglite-BFNLEMlP.wasm",
+        "ms": 164.29999999701977,
+        "transfer": 3431297,
+        "encoded": 3430997,
+        "decoded": 9465583
+      },
+      {
+        "path": "/assets/pglite-Nhgtrg8E.data",
+        "ms": 94.70000000298023,
+        "transfer": 2143012,
+        "encoded": 2142712,
+        "decoded": 6298042
+      },
+      {
+        "path": "/assets/pg-parser-D0eMfEo9.wasm",
+        "ms": 28.600000008940697,
+        "transfer": 353871,
+        "encoded": 353571,
+        "decoded": 1781351
+      }
+    ],
+    "heartbeat": {
+      "ticks": 21,
+      "maxGap": 51,
+      "blocks": 0
+    }
+  },
+  "hashes": {
+    "categories": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939",
+    "products": "0c8cab82b31b2a5dfb354c588a4452480f1663840c53be0d7409585c10cf8810",
+    "customers": "dd9ee8129c002a85163b3adac587a8a2ae1cf135f88c152d575341e127820cd7",
+    "orders": "5c8f9698ba9f10bbda893fa3d32826449e3b2488571a99b5150ac12f15bcdb74",
+    "order_items": "5200f5fca3d8d2c7302406a9ed3e4ca421d4e99297d78fc18dddaf287f901808"
+  },
+  "ui": {
+    "width": 390,
+    "scroll": 390,
+    "result": {
+      "operations": [
+        "Index Scan",
+        "Nested Loop"
+      ],
+      "executionMs": 0.1,
+      "fields": [
+        {
+          "name": "id",
+          "dataTypeID": 23
+        },
+        {
+          "name": "city",
+          "dataTypeID": 25
+        }
+      ],
+      "rows": [
+        [
+          12,
+          null
+        ]
+      ],
+      "estimated": {
+        "Plan": {
+          "Node Type": "Nested Loop",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Join Type": "Inner",
+          "Startup Cost": 0.56,
+          "Total Cost": 16.61,
+          "Plan Rows": 1,
+          "Plan Width": 11,
+          "Disabled": false,
+          "Inner Unique": true,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "orders_pkey",
+              "Relation Name": "orders",
+              "Alias": "o",
+              "Startup Cost": 0.29,
+              "Total Cost": 8.3,
+              "Plan Rows": 1,
+              "Plan Width": 8,
+              "Disabled": false,
+              "Index Cond": "(id = 12)"
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Inner",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "customers_pkey",
+              "Relation Name": "customers",
+              "Alias": "c",
+              "Startup Cost": 0.28,
+              "Total Cost": 8.29,
+              "Plan Rows": 1,
+              "Plan Width": 11,
+              "Disabled": false,
+              "Index Cond": "(id = o.customer_id)"
+            }
+          ]
+        }
+      },
+      "actual": {
+        "Plan": {
+          "Node Type": "Nested Loop",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Join Type": "Inner",
+          "Startup Cost": 0.56,
+          "Total Cost": 16.61,
+          "Plan Rows": 1,
+          "Plan Width": 11,
+          "Actual Startup Time": 0.1,
+          "Actual Total Time": 0.1,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Inner Unique": true,
+          "Shared Hit Blocks": 6,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "orders_pkey",
+              "Relation Name": "orders",
+              "Alias": "o",
+              "Startup Cost": 0.29,
+              "Total Cost": 8.3,
+              "Plan Rows": 1,
+              "Plan Width": 8,
+              "Actual Startup Time": 0.1,
+              "Actual Total Time": 0.1,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Index Cond": "(id = 12)",
+              "Rows Removed by Index Recheck": 0,
+              "Index Searches": 1,
+              "Shared Hit Blocks": 3,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Inner",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "customers_pkey",
+              "Relation Name": "customers",
+              "Alias": "c",
+              "Startup Cost": 0.28,
+              "Total Cost": 8.29,
+              "Plan Rows": 1,
+              "Plan Width": 11,
+              "Actual Startup Time": 0,
+              "Actual Total Time": 0,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Disabled": false,
+              "Index Cond": "(id = o.customer_id)",
+              "Rows Removed by Index Recheck": 0,
+              "Index Searches": 1,
+              "Shared Hit Blocks": 3,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 6,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0,
+        "Triggers": [],
+        "Execution Time": 0.1
+      }
+    },
+    "reset": "init complete · 1091.9 ms"
+  },
+  "series": {
+    "ticks": 27,
+    "maxGap": 51.5,
+    "blocks": 0
+  },
+  "reset": {
+    "ms": 1104.3999999910593,
+    "initMs": 1098.2000000029802,
+    "readyMs": 903.5,
+    "rows": [
+      [
+        42,
+        "139.61"
+      ]
+    ],
+    "heap": 4253807,
+    "hashes": {
+      "categories": "27fc2f22dfa224c2dd8548ec691f638eae286407361d396ad90a316cc0eeb939",
+      "products": "0c8cab82b31b2a5dfb354c588a4452480f1663840c53be0d7409585c10cf8810",
+      "customers": "dd9ee8129c002a85163b3adac587a8a2ae1cf135f88c152d575341e127820cd7",
+      "orders": "5c8f9698ba9f10bbda893fa3d32826449e3b2488571a99b5150ac12f15bcdb74",
+      "order_items": "5200f5fca3d8d2c7302406a9ed3e4ca421d4e99297d78fc18dddaf287f901808"
+    }
+  },
+  "heartbeat": {
+    "ticks": 72,
+    "maxGap": 51.5,
+    "blocks": 0
+  },
+  "completed": true
+}

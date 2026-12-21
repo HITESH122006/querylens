@@ -1,0 +1,109 @@
+{
+  "at": "2026-12-21T11:19:41.779Z",
+  "os": "darwin",
+  "architecture": "arm64",
+  "cpu": "Apple M5",
+  "ramBytes": 17179869184,
+  "macOS": "26.6",
+  "node": "v26.13.1",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@supabase/pg-parser": "0.1.7"
+  },
+  "tools": {
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  },
+  "firefox": false,
+  "webkit": false,
+  "build": [
+    {
+      "file": "index.html",
+      "bytes": 2237,
+      "gzip": 1019
+    },
+    {
+      "file": "assets/__vite-browser-external-sHf733V-.js",
+      "bytes": 119,
+      "gzip": 126
+    },
+    {
+      "file": "assets/index-BN05l5xb.js",
+      "bytes": 3391,
+      "gzip": 1652
+    },
+    {
+      "file": "assets/index-CWwB29e1.css",
+      "bytes": 1079,
+      "gzip": 592
+    },
+    {
+      "file": "assets/initdb-D0Jz49v4.wasm",
+      "bytes": 299102,
+      "gzip": 131412
+    },
+    {
+      "file": "assets/memfs2opfs-DVB2VCNZ.js",
+      "bytes": 8278,
+      "gzip": 3212
+    },
+    {
+      "file": "assets/nodefs-BNQ4V-jC.js",
+      "bytes": 508,
+      "gzip": 361
+    },
+    {
+      "file": "assets/opfs-ahp-DF7PJ5Qt.js",
+      "bytes": 10166,
+      "gzip": 3057
+    },
+    {
+      "file": "assets/pg-parser-BEvriZyW.js",
+      "bytes": 39471,
+      "gzip": 15810
+    },
+    {
+      "file": "assets/pg-parser-BIXJVLfG.js",
+      "bytes": 39471,
+      "gzip": 15809
+    },
+    {
+      "file": "assets/pg-parser-C-Cs8WBe.js",
+      "bytes": 39471,
+      "gzip": 15809
+    },
+    {
+      "file": "assets/pg-parser-Cre-cGCC.wasm",
+      "bytes": 1540101,
+      "gzip": 339702
+    },
+    {
+      "file": "assets/pg-parser-D0eMfEo9.wasm",
+      "bytes": 1781351,
+      "gzip": 352858
+    },
+    {
+      "file": "assets/pg-parser-H53o057A.wasm",
+      "bytes": 1468923,
+      "gzip": 320515
+    },
+    {
+      "file": "assets/pglite-BFNLEMlP.wasm",
+      "bytes": 9465583,
+      "gzip": 3425764
+    },
+    {
+      "file": "assets/pglite-Nhgtrg8E.data",
+      "bytes": 6298042,
+      "gzip": 2144568
+    },
+    {
+      "file": "assets/worker-8K5AFuhr.js",
+      "bytes": 539930,
+      "gzip": 146912
+    }
+  ],
+  "bytes": 21537223,
+  "gzip": 6919178
+}
